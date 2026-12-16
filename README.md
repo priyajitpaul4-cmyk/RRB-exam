@@ -31,6 +31,8 @@ npm run seed        # builds data/railprep.db from data/raw (idempotent)
 npm run dev         # http://localhost:3000
 ```
 
+> If `better-sqlite3` compiles from source and `nodejs.org` is unreachable (restricted networks), point node-gyp at the local headers: `npm_config_nodedir=/usr/local npm install`.
+
 Production:
 
 ```bash
