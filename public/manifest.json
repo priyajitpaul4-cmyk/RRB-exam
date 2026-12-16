@@ -1,0 +1,25 @@
+{
+  "name": "RailPrep Nexus — RRB Technician & NTPC Prep",
+  "short_name": "RailPrep",
+  "description": "Offline-capable RRB exam prep: 4,100+ official PYQs with source pages, timed mocks with negative marking, analytics and smart revision.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1f3a",
+  "theme_color": "#0b1f3a",
+  "lang": "en",
+  "categories": ["education"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Practice", "url": "/practice", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Mock test", "url": "/mock", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Analytics", "url": "/analytics", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

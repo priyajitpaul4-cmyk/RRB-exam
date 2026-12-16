@@ -1,0 +1,264 @@
+import Database from "better-sqlite3";
+import fs from "node:fs";
+import path from "node:path";
+
+const DATA_DIR = path.join(process.cwd(), "data");
+const DB_PATH = path.join(DATA_DIR, "railprep.db");
+
+let _db: Database.Database | null = null;
+
+export function getDb(): Database.Database {
+  if (_db) return _db;
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  _db = new Database(DB_PATH);
+  _db.pragma("journal_mode = WAL");
+  _db.pragma("foreign_keys = ON");
+  migrate(_db);
+  return _db;
+}
+
+function migrate(db: Database.Database) {
+  db.exec(`
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  password_hash TEXT,
+  salt TEXT,
+  role TEXT NOT NULL DEFAULT 'student',
+  target_exam TEXT,
+  daily_target INTEGER NOT NULL DEFAULT 20,
+  theme TEXT NOT NULL DEFAULT 'system',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  last_login TEXT
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  expires_at TEXT NOT NULL,
+  user_agent TEXT
+);
+
+CREATE TABLE IF NOT EXISTS questions (
+  id TEXT PRIMARY KEY,
+  exam_code TEXT NOT NULL,
+  exam_name TEXT NOT NULL,
+  test_date TEXT,
+  test_time TEXT,
+  session_index INTEGER,
+  section TEXT,
+  q_no INTEGER,
+  text TEXT NOT NULL DEFAULT '',
+  options TEXT NOT NULL DEFAULT '{}',
+  answer TEXT,
+  answer_source TEXT,
+  figures TEXT NOT NULL DEFAULT '{}',
+  flags TEXT NOT NULL DEFAULT '[]',
+  needs_review INTEGER NOT NULL DEFAULT 0,
+  source_pdf TEXT,
+  page INTEGER,
+  language TEXT NOT NULL DEFAULT 'en',
+  white_code TEXT,
+  chapter TEXT,
+  topic TEXT,
+  topic_source TEXT NOT NULL DEFAULT 'auto',
+  difficulty TEXT NOT NULL DEFAULT 'unknown',
+  published INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- FTS5 search index (kept in sync with questions via triggers below)
+CREATE VIRTUAL TABLE IF NOT EXISTS question_fts_idx USING fts5(
+  qid UNINDEXED, text, extras, chapter, topic,
+  tokenize = 'porter unicode61'
+);
+
+CREATE TABLE IF NOT EXISTS attempts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  mode TEXT NOT NULL,
+  exam_code TEXT,
+  config TEXT NOT NULL DEFAULT '{}',
+  started_at TEXT NOT NULL DEFAULT (datetime('now')),
+  finished_at TEXT,
+  duration_sec INTEGER,
+  status TEXT NOT NULL DEFAULT 'in_progress',
+  total INTEGER NOT NULL DEFAULT 0,
+  attempted INTEGER NOT NULL DEFAULT 0,
+  correct INTEGER NOT NULL DEFAULT 0,
+  incorrect INTEGER NOT NULL DEFAULT 0,
+  unattempted INTEGER NOT NULL DEFAULT 0,
+  score REAL NOT NULL DEFAULT 0,
+  accuracy REAL NOT NULL DEFAULT 0,
+  meta TEXT NOT NULL DEFAULT '{}'
+);
+
+CREATE TABLE IF NOT EXISTS attempt_answers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  attempt_id INTEGER NOT NULL REFERENCES attempts(id) ON DELETE CASCADE,
+  question_id TEXT NOT NULL,
+  selected TEXT,
+  is_correct INTEGER,
+  time_spent_sec REAL NOT NULL DEFAULT 0,
+  marked INTEGER NOT NULL DEFAULT 0,
+  answered INTEGER NOT NULL DEFAULT 0,
+  UNIQUE(attempt_id, question_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_attempt_answers_attempt ON attempt_answers(attempt_id);
+CREATE INDEX IF NOT EXISTS idx_attempts_user ON attempts(user_id, started_at);
+
+CREATE TABLE IF NOT EXISTS bookmarks (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  question_id TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, question_id)
+);
+
+CREATE TABLE IF NOT EXISTS notes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  question_id TEXT NOT NULL,
+  body TEXT NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(user_id, question_id)
+);
+
+CREATE TABLE IF NOT EXISTS mistakes (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  question_id TEXT NOT NULL,
+  wrong_count INTEGER NOT NULL DEFAULT 1,
+  last_wrong_at TEXT NOT NULL DEFAULT (datetime('now')),
+  resolved INTEGER NOT NULL DEFAULT 0,
+  source TEXT NOT NULL DEFAULT 'attempt',
+  PRIMARY KEY (user_id, question_id)
+);
+
+CREATE TABLE IF NOT EXISTS revision_queue (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  question_id TEXT NOT NULL,
+  box INTEGER NOT NULL DEFAULT 1,
+  ease REAL NOT NULL DEFAULT 2.5,
+  due_at TEXT NOT NULL DEFAULT (datetime('now')),
+  last_reviewed_at TEXT,
+  correct_streak INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, question_id)
+);
+
+CREATE TABLE IF NOT EXISTS daily_stats (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  date TEXT NOT NULL,
+  attempted INTEGER NOT NULL DEFAULT 0,
+  correct INTEGER NOT NULL DEFAULT 0,
+  time_sec INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, date)
+);
+
+CREATE TABLE IF NOT EXISTS reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  question_id TEXT NOT NULL,
+  user_id INTEGER,
+  category TEXT NOT NULL,
+  message TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  resolved_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS announcements (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'news',
+  source_name TEXT,
+  source_url TEXT,
+  event_date TEXT,
+  pinned INTEGER NOT NULL DEFAULT 0,
+  published_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS imports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  filename TEXT NOT NULL,
+  file_hash TEXT UNIQUE,
+  mode TEXT NOT NULL DEFAULT 'pdf',
+  status TEXT NOT NULL DEFAULT 'pending',
+  counts TEXT NOT NULL DEFAULT '{}',
+  error TEXT,
+  created_by INTEGER,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  completed_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  actor_id INTEGER,
+  action TEXT NOT NULL,
+  entity TEXT,
+  entity_id TEXT,
+  detail TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS ai_conversations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL DEFAULT 'New conversation',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS ai_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  conversation_id INTEGER NOT NULL REFERENCES ai_conversations(id) ON DELETE CASCADE,
+  role TEXT NOT NULL,
+  content TEXT NOT NULL,
+  sources TEXT NOT NULL DEFAULT '[]',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS ai_usage (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER,
+  date TEXT NOT NULL,
+  calls INTEGER NOT NULL DEFAULT 0,
+  prompt_tokens INTEGER NOT NULL DEFAULT 0,
+  completion_tokens INTEGER NOT NULL DEFAULT 0,
+  UNIQUE(user_id, date)
+);
+
+CREATE TABLE IF NOT EXISTS kv (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+`);
+
+  // FTS sync triggers (contentless-style mirror kept in question_fts_idx)
+  db.exec(`
+CREATE TRIGGER IF NOT EXISTS questions_ai AFTER INSERT ON questions BEGIN
+  INSERT INTO question_fts_idx(qid, text, extras, chapter, topic)
+  VALUES (new.id, new.text,
+    json_extract(new.options,'$.A.text') || ' ' || json_extract(new.options,'$.B.text') || ' ' ||
+    json_extract(new.options,'$.C.text') || ' ' || json_extract(new.options,'$.D.text'),
+    new.chapter, new.topic);
+END;
+
+CREATE TRIGGER IF NOT EXISTS questions_ad AFTER DELETE ON questions BEGIN
+  DELETE FROM question_fts_idx WHERE qid = old.id;
+END;
+
+CREATE TRIGGER IF NOT EXISTS questions_au AFTER UPDATE ON questions BEGIN
+  DELETE FROM question_fts_idx WHERE qid = old.id;
+  INSERT INTO question_fts_idx(qid, text, extras, chapter, topic)
+  VALUES (new.id, new.text,
+    json_extract(new.options,'$.A.text') || ' ' || json_extract(new.options,'$.B.text') || ' ' ||
+    json_extract(new.options,'$.C.text') || ' ' || json_extract(new.options,'$.D.text'),
+    new.chapter, new.topic);
+END;
+`);
+}
+
+export type Row = Record<string, unknown>;

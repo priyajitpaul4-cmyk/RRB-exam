@@ -1,0 +1,24 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+
+# runtime database & backups
+/data/*.db
+/data/*.db-*
+/data/backups/
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+.env*.local
+.env
+
+# python tooling
+__pycache__/
+*.pyc
+/.venv/
