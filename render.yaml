@@ -1,0 +1,33 @@
+# Render Blueprint — one-click-style deploy of RailPrep Nexus.
+# https://render.com/docs/blueprint-spec
+#
+# Notes:
+#  • Persistent Disk is what keeps SQLite (data/railprep.db) alive across
+#    deploys/restarts. Disks require a paid Render plan (Starter+).
+#  • Secret env vars (SESSION_SECRET, RAILPREP_ADMIN_PASSWORD, AI_API_KEY)
+#    are marked sync:false — set them in the Render dashboard, never in git.
+services:
+  - type: web
+    name: railprep-nexus
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/meta
+    disk:
+      name: railprep-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false # set to https://railprep-nexus.onrender.com after first deploy
+      - key: RAILPREP_ADMIN_EMAIL
+        value: admin@railprep.local
+      - key: RAILPREP_ADMIN_PASSWORD
+        sync: false # required once, to bootstrap the admin account
+      - key: AI_API_KEY
+        sync: false # optional; AI Tutor shows an honest "not configured" state without it
+      - key: AI_BASE_URL
+        value: https://api.openai.com/v1
+      - key: AI_MODEL
+        value: gpt-4o-mini

@@ -3,8 +3,13 @@
  * in data/raw/. Idempotent: existing questions are preserved (so manual admin
  * edits survive re-seeding) unless --force is passed.
  *
- * Usage:  npm run seed [-- --force]
- * Admin:  RAILPREP_ADMIN_EMAIL=... RAILPREP_ADMIN_PASSWORD=... npm run seed
+ * Usage:  npm run seed [-- --force] [-- --no-admin] [-- --generate-admin]
+ *
+ * Admin bootstrap (no default password exists — never did in production):
+ *   RAILPREP_ADMIN_EMAIL=... RAILPREP_ADMIN_PASSWORD=... npm run seed
+ *   --no-admin        skip admin creation entirely (used by the Docker build)
+ *   --generate-admin  local-dev convenience: create the admin with a random
+ *                     one-time password printed to this terminal only.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -120,21 +125,41 @@ const run = db.transaction(() => {
 run();
 
 // --- admin account ---
+// SECURITY: there is NO default admin password. The old public default
+// ("railprep-admin", once printed in the README) has been removed and must be
+// treated as compromised — never reuse it. An admin is only created when the
+// operator explicitly supplies RAILPREP_ADMIN_PASSWORD, or via the local-dev
+// --generate-admin flag (random password, printed once, terminal only).
 function hashPassword(password, salt) {
   return crypto.scryptSync(password, salt, 64).toString("hex");
 }
-const adminEmail = process.env.RAILPREP_ADMIN_EMAIL || "admin@railprep.local";
-const adminPass = process.env.RAILPREP_ADMIN_PASSWORD || "railprep-admin";
-const adminName = process.env.RAILPREP_ADMIN_NAME || "Administrator";
+const skipAdmin = process.argv.includes("--no-admin");
+const generateAdmin = process.argv.includes("--generate-admin");
 const hasAdmin = db.prepare("SELECT id FROM users WHERE role='admin'").get();
-if (!hasAdmin) {
-  const salt = crypto.randomBytes(16).toString("hex");
-  db.prepare(
-    "INSERT INTO users (email, name, password_hash, salt, role) VALUES (?, ?, ?, ?, 'admin')"
-  ).run(adminEmail, adminName, hashPassword(adminPass, salt), salt);
-  console.log(`\nCreated admin account: ${adminEmail}  (password: ${adminPass})`);
-  if (adminPass === "railprep-admin") {
-    console.log("⚠️  Default admin password in use — change it after first login, or set RAILPREP_ADMIN_PASSWORD.");
+if (!hasAdmin && !skipAdmin) {
+  const adminEmail = process.env.RAILPREP_ADMIN_EMAIL || "admin@railprep.local";
+  const adminName = process.env.RAILPREP_ADMIN_NAME || "Administrator";
+  const envPass = process.env.RAILPREP_ADMIN_PASSWORD;
+  const adminPass = envPass || (generateAdmin ? crypto.randomBytes(14).toString("base64url") : null);
+
+  if (!adminPass) {
+    console.log(
+      "\nNo admin account exists and RAILPREP_ADMIN_PASSWORD is not set — skipping admin creation.\n" +
+        "Set it in the server environment and re-run the seed (or restart the container) to create one."
+    );
+  } else {
+    const salt = crypto.randomBytes(16).toString("hex");
+    db.prepare(
+      "INSERT INTO users (email, name, password_hash, salt, role) VALUES (?, ?, ?, ?, 'admin')"
+    ).run(adminEmail, adminName, hashPassword(adminPass, salt), salt);
+    // Never echo the password when it came from the environment (deployment
+    // logs must not contain credentials). --generate-admin is local-dev only.
+    if (!envPass && generateAdmin) {
+      console.log(`\nCreated admin account: ${adminEmail}`);
+      console.log(`One-time generated password (shown once, change after first login): ${adminPass}`);
+    } else {
+      console.log(`\nCreated admin account: ${adminEmail} (password taken from RAILPREP_ADMIN_PASSWORD)`);
+    }
   }
 }
 

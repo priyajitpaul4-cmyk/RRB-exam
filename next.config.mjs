@@ -13,7 +13,9 @@ const nextConfig = {
         ],
       },
       {
-        source: "/manifest.webmanifest",
+        // NOTE: the file is /manifest.json — the header must match it
+        // (the previous rule targeted a non-existent /manifest.webmanifest).
+        source: "/manifest.json",
         headers: [{ key: "Content-Type", value: "application/manifest+json" }],
       },
     ];

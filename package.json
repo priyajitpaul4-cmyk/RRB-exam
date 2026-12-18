@@ -9,6 +9,7 @@
     "start": "next start",
     "seed": "node scripts/seed.mjs",
     "extract": "node --experimental-strip-types scripts/extract-pdfs.mjs",
+    "smoke": "node scripts/smoke.mjs",
     "test": "node --import tsx --test tests/*.test.mjs"
   },
   "dependencies": {
