@@ -1,0 +1,32 @@
+# Local production-equivalent run (also works as a tiny VPS deployment):
+#
+#   cp .env.example .env      # fill in SESSION_SECRET + RAILPREP_ADMIN_PASSWORD
+#   docker compose up --build
+#
+# The named volume keeps data/railprep.db (question bank, users, attempts)
+# across container rebuilds.
+services:
+  railprep:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    image: railprep-nexus:latest
+    ports:
+      - "3000:3000"
+    environment:
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+      RAILPREP_ADMIN_EMAIL: ${RAILPREP_ADMIN_EMAIL:-admin@railprep.local}
+      RAILPREP_ADMIN_PASSWORD: ${RAILPREP_ADMIN_PASSWORD:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-https://api.openai.com/v1}
+      AI_MODEL: ${AI_MODEL:-gpt-4o-mini}
+      AI_MAX_TOKENS: ${AI_MAX_TOKENS:-900}
+      AI_DAILY_LIMIT_PER_USER: ${AI_DAILY_LIMIT_PER_USER:-60}
+    volumes:
+      - railprep-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  railprep-data:

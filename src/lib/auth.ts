@@ -16,8 +16,39 @@ export type SessionUser = {
   created_at: string;
 };
 
+let _secret: string | null = null;
+
+/**
+ * Session/HMAC secret.
+ * 1. `SESSION_SECRET` env var (required in production deployments).
+ * 2. Otherwise a random 256-bit secret generated once and persisted in the
+ *    database (kv table), so it survives restarts on a persistent volume.
+ *    The previous hard-coded fallback secret has been removed.
+ */
 function secret(): string {
-  return process.env.SESSION_SECRET || "railprep-nexus-dev-secret-change-in-production";
+  if (_secret) return _secret;
+  const env = process.env.SESSION_SECRET;
+  if (env && env.length >= 16) {
+    _secret = env;
+    return _secret;
+  }
+  const db = getDb();
+  const row = db.prepare("SELECT value FROM kv WHERE key='session_secret'").get() as
+    | { value: string }
+    | undefined;
+  if (row?.value) {
+    _secret = row.value;
+    return _secret;
+  }
+  _secret = crypto.randomBytes(32).toString("hex");
+  db.prepare("INSERT OR IGNORE INTO kv (key, value) VALUES ('session_secret', ?)").run(_secret);
+  if (process.env.NODE_ENV === "production" && !env) {
+    console.warn(
+      "[auth] SESSION_SECRET is not set — using a generated secret persisted in the database. " +
+        "Set SESSION_SECRET explicitly if you run more than one instance."
+    );
+  }
+  return _secret;
 }
 
 export function hashPassword(password: string, salt?: string): { hash: string; salt: string } {

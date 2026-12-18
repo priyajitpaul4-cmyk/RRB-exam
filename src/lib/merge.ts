@@ -40,8 +40,27 @@ export function mergeGuestData(guestId: number, userId: number) {
     db.prepare(
       `UPDATE ai_conversations SET user_id=? WHERE user_id=?`
     ).run(userId, guestId);
-    db.prepare(`UPDATE ai_usage SET user_id=? WHERE user_id=? AND date=date('now')
-       ON CONFLICT(user_id, date) DO UPDATE SET calls=calls+excluded.calls`).run(userId, guestId);
+    // ai_usage has UNIQUE(user_id, date) — merge day-by-day with a proper
+    // INSERT ... ON CONFLICT upsert. (ON CONFLICT is an INSERT-only clause;
+    // using it on UPDATE previously crashed every guest→account merge with
+    // "SqliteError: near \"ON\": syntax error" → HTTP 500 on register/login.)
+    const usageRows = db
+      .prepare(
+        "SELECT date, calls, prompt_tokens, completion_tokens FROM ai_usage WHERE user_id=?"
+      )
+      .all(guestId) as { date: string; calls: number; prompt_tokens: number; completion_tokens: number }[];
+    const mergeUsage = db.prepare(
+      `INSERT INTO ai_usage (user_id, date, calls, prompt_tokens, completion_tokens)
+       VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(user_id, date) DO UPDATE SET
+         calls=calls+excluded.calls,
+         prompt_tokens=prompt_tokens+excluded.prompt_tokens,
+         completion_tokens=completion_tokens+excluded.completion_tokens`
+    );
+    for (const r of usageRows) {
+      mergeUsage.run(userId, r.date, r.calls, r.prompt_tokens, r.completion_tokens);
+    }
+    db.prepare("DELETE FROM ai_usage WHERE user_id=?").run(guestId);
   });
   tx();
 }

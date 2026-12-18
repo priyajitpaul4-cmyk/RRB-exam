@@ -1,0 +1,21 @@
+# Build context hygiene — never bake secrets or local state into the image.
+node_modules
+.next
+.git
+.github
+.env
+.env.*
+*.log
+.DS_Store
+
+# Local database state (the image builds its own pristine seed DB)
+data/*.db
+data/*.db-*
+data/backups
+
+# Dev-only artifacts
+tests
+tools
+coverage
+*.md
+!README.md
