@@ -177,7 +177,7 @@ export async function chatComplete(
 ): Promise<{ reply: string; sources: AiSource[]; usage: { prompt: number; completion: number } }> {
   if (!aiConfigured()) {
     throw new AiError(
-      "The AI assistant is not configured on this server yet. Set AI_API_KEY (and optionally AI_BASE_URL / AI_MODEL) to enable it. All other features work without it.",
+      "The AI Tutor is being switched on soon. All other features work right now.",
       503
     );
   }

@@ -57,7 +57,7 @@ export async function GET() {
         : "not_configured",
       message: aiConfigured()
         ? "AI assistant ready."
-        : "The AI assistant needs a server-side API key (AI_API_KEY) to run. Set it in the server environment to enable it — all other features work without it.",
+        : "The AI Tutor is being switched on soon. All other features work right now.",
     })
   );
 }

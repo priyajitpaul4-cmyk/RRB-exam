@@ -171,17 +171,9 @@ function AiTutorInner() {
 
       {configured === false && (
         <div className="card border-amber-300 bg-amber-50 p-6 dark:border-amber-500/40 dark:bg-amber-500/10">
-          <h2 className="font-bold text-amber-900 dark:text-amber-300">AI Tutor is not configured on this server — honestly.</h2>
+          <h2 className="font-bold text-amber-900 dark:text-amber-300">AI Tutor is being switched on soon</h2>
           <p className="mt-2 text-sm text-amber-900/90 dark:text-amber-200/90">
-            The AI Tutor is a real LLM integration, not a scripted bot. To enable it, the deployment owner sets these environment variables:
-          </p>
-          <ul className="mt-2 list-inside list-disc space-y-1 font-mono text-xs text-amber-900 dark:text-amber-200">
-            <li>AI_API_KEY — your key (OpenAI or any OpenAI-compatible provider)</li>
-            <li>AI_BASE_URL — default https://api.openai.com/v1</li>
-            <li>AI_MODEL — default gpt-4o-mini</li>
-          </ul>
-          <p className="mt-2 text-sm text-amber-900/90 dark:text-amber-200/90">
-            Keys stay on the server — they never reach your browser. Everything else in RailPrep Nexus works right now:
+            We&apos;re finishing the last checks before opening this to everyone. Nothing else changes — everything below works right now:
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Link href="/practice" className="btn-primary text-xs">Practise PYQs</Link>

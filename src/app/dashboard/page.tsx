@@ -205,8 +205,8 @@ export default function DashboardPage() {
           {[
             { href: "/mock", emoji: "🏟️", label: "Full mock", sub: "Official pattern" },
             { href: "/mock", emoji: "📄", label: "PYQ paper", sub: "Real shift paper" },
-            { href: "/mock", emoji: "🧩", label: "Chapter test", sub: "One chapter only" },
-            { href: "/practice?mode=revision", emoji: "🔁", label: "Revision drill", sub: `${s.dueRevision} due now` },
+            { href: "/practice?mode=chapter", emoji: "🧩", label: "Chapter drill", sub: "One chapter only" },
+            { href: "/revision", emoji: "🔁", label: "Revision drill", sub: `${s.dueRevision} due now` },
           ].map((m) => (
             <Link key={m.label} href={m.href} className="rounded-xl border border-slate-100 p-3 text-center transition hover:border-sky-300 hover:bg-sky-50/40 dark:border-navy-800 dark:hover:bg-navy-900">
               <div className="text-2xl">{m.emoji}</div>

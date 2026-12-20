@@ -16,24 +16,27 @@ interface Me {
   };
 }
 
+// Primary navigation: the PYQ practice path only. Everything else is optional
+// and lives behind the "More" menu so beginners are never overwhelmed.
 const PRIMARY = [
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/practice", label: "Practice PYQs" },
-  { href: "/mock", label: "Mock Tests" },
-  { href: "/syllabus", label: "Exams & Syllabus" },
-  { href: "/ai-tutor", label: "AI Tutor" },
+  { href: "/", label: "Home" },
+  { href: "/practice", label: "Start Practice" },
 ];
 
 const MORE: { href: string; label: string; desc: string }[] = [
-  { href: "/planner", label: "Study Planner", desc: "Daily targets & tasks" },
-  { href: "/revision", label: "Smart Revision", desc: "Spaced-repetition queue & Mistake Book" },
-  { href: "/leaderboard", label: "Leaderboard & Challenges", desc: "Weekly rankings & daily 10-question challenge" },
+  { href: "/mock", label: "Mock Tests", desc: "Full 90-minute official-pattern CBT papers" },
+  { href: "/syllabus", label: "Exams & Syllabus", desc: "Pattern, marking scheme & chapter-wise syllabus" },
+  { href: "/ai-tutor", label: "AI Tutor", desc: "Step-by-step explanations of any question" },
+  { href: "/questions", label: "Question Bank", desc: "All 4,100 PYQs with search & filters" },
+  { href: "/dashboard", label: "Dashboard", desc: "Today's goal, streak & recent tests" },
+  { href: "/analytics", label: "Analytics", desc: "Accuracy & weak chapters, explained simply" },
+  { href: "/planner", label: "Study Planner", desc: "Daily targets & checklist" },
+  { href: "/revision", label: "Smart Revision", desc: "Spaced repetition & Mistake Book" },
+  { href: "/library", label: "My Library", desc: "Bookmarks & notes" },
   { href: "/challenge", label: "Daily Challenge", desc: "Today's 10 questions — same for everyone" },
-  { href: "/analytics", label: "Analytics", desc: "Accuracy, weak topics & trends" },
-  { href: "/community", label: "Discussions", desc: "Ask doubts, help juniors — moderated" },
-  { href: "/questions", label: "Question Bank", desc: "4,100 official PYQs with full-text search" },
-  { href: "/library", label: "My Library", desc: "Bookmarks, notes & mistakes" },
-  { href: "/start", label: "Start Here (Beginner's Guide)", desc: "The 8-step path from zero to exam-ready" },
+  { href: "/leaderboard", label: "Leaderboard", desc: "Optional, anonymous weekly rankings" },
+  { href: "/community", label: "Discussions", desc: "Ask doubts — moderated community" },
+  { href: "/start", label: "Beginner's Guide", desc: "The simple path from zero to exam-ready" },
   { href: "/announcements", label: "Notifications", desc: "Exam news & updates" },
 ];
 
@@ -69,7 +72,6 @@ export default function Header() {
 
   const user = me.user;
   const isAdmin = user?.role === "admin";
-  const needsOnboarding = user && user.onboarded === 0;
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -77,23 +79,16 @@ export default function Header() {
     router.refresh();
   }
 
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const linkClass = (href: string) =>
     `rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-      pathname.startsWith(href)
+      isActive(href)
         ? "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"
         : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-navy-900"
     }`;
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-navy-800 dark:bg-navy-950/90">
-      {needsOnboarding && (
-        <Link
-          href="/onboarding"
-          className="block bg-sky-600 px-4 py-1.5 text-center text-xs font-semibold text-white hover:bg-sky-500"
-        >
-          👋 New here? Let&apos;s set up your preparation in 2 minutes →
-        </Link>
-      )}
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4">
         <Link href="/" className="flex items-center gap-2 font-bold text-navy-800 dark:text-white">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-400 to-navy-600 text-sm font-black text-white">
@@ -211,47 +206,48 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Mobile slide-down menu — everything, grouped */}
+      {/* Mobile slide-down menu — secondary sections only */}
       {open && (
         <nav
           className="max-h-[75vh] overflow-y-auto border-t border-slate-200 bg-white px-4 py-3 dark:border-navy-800 dark:bg-navy-950 lg:hidden"
-          aria-label="Full menu"
+          aria-label="More sections"
         >
-          <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Study</p>
+          <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Practise more</p>
           {[
-            ...PRIMARY,
-            { href: "/planner", label: "Study Planner" },
-            { href: "/revision", label: "Smart Revision" },
-          ].map((n) => (
-            <Link
-              key={n.href}
-              href={n.href}
-              className={`block rounded-lg px-3 py-2 text-sm font-medium ${
-                pathname.startsWith(n.href) ? "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300" : "text-slate-600 dark:text-slate-300"
-              }`}
-            >
-              {n.label}
-            </Link>
-          ))}
-          <p className="mt-2 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Track &amp; compete</p>
-          {[
-            { href: "/analytics", label: "Analytics" },
-            { href: "/leaderboard", label: "Leaderboard & Challenges" },
-            { href: "/challenge", label: "Daily Challenge" },
+            { href: "/mock", label: "Mock Tests" },
+            { href: "/syllabus", label: "Exams & Syllabus" },
             { href: "/questions", label: "Question Bank" },
-            { href: "/library", label: "My Library" },
-            { href: "/community", label: "Discussions" },
-            { href: "/start", label: "Start Here (Beginner's Guide)" },
-            { href: "/announcements", label: "Notifications" },
+            { href: "/ai-tutor", label: "AI Tutor" },
+            { href: "/challenge", label: "Daily Challenge" },
           ].map((n) => (
             <Link key={n.href} href={n.href} className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300">
               {n.label}
             </Link>
           ))}
-          <p className="mt-2 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Account</p>
-          <Link href="/settings" className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300">
-            Profile &amp; Settings
-          </Link>
+          <p className="mt-2 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Track your prep</p>
+          {[
+            { href: "/dashboard", label: "Dashboard" },
+            { href: "/analytics", label: "Analytics" },
+            { href: "/planner", label: "Study Planner" },
+            { href: "/revision", label: "Smart Revision" },
+            { href: "/library", label: "My Library (bookmarks)" },
+            { href: "/leaderboard", label: "Leaderboard" },
+            { href: "/community", label: "Discussions" },
+          ].map((n) => (
+            <Link key={n.href} href={n.href} className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300">
+              {n.label}
+            </Link>
+          ))}
+          <p className="mt-2 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Help &amp; account</p>
+          {[
+            { href: "/start", label: "Beginner's Guide" },
+            { href: "/announcements", label: "Notifications" },
+            { href: "/settings", label: "Settings" },
+          ].map((n) => (
+            <Link key={n.href} href={n.href} className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300">
+              {n.label}
+            </Link>
+          ))}
           {isAdmin && (
             <Link href="/admin" className="block rounded-lg px-3 py-2 text-sm font-medium text-amber-700 dark:text-amber-300">
               Admin Console

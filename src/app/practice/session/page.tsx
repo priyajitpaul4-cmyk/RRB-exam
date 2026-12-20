@@ -224,6 +224,7 @@ export default function PracticeSessionPage() {
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-semibold">
+                  <span className="mr-1 text-xs font-bold uppercase tracking-wide text-slate-400">Solution</span>
                   {reveal.correct ? "✅ Correct!" : selected ? `❌ Wrong — answer is ${reveal.answer}` : `Answer: ${reveal.answer}`}
                 </p>
                 <span className="text-xs text-slate-500 dark:text-slate-400">
@@ -255,7 +256,7 @@ export default function PracticeSessionPage() {
           ) : (
             <div className="mt-5 flex gap-2">
               <button onClick={submitAnswer} disabled={!selected || busy} className="btn-primary flex-1">
-                {busy ? "Submitting…" : "Submit answer"}
+                {busy ? "Checking…" : "Submit & view solution →"}
               </button>
               <button onClick={skip} className="btn-secondary">
                 Skip

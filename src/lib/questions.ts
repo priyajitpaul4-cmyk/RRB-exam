@@ -123,7 +123,7 @@ function buildWhere(f: QuestionFilters): { sql: string; params: Record<string, u
   if (f.section) {
     const key = subjectKey(f.section);
     if (key === "mathematics") clauses.push("section LIKE 'Mathematics%'");
-    else if (key === "reasoning") clauses.push("section LIKE '%Reasoning%' OR section LIKE '%Intelligence%'");
+    else if (key === "reasoning") clauses.push("(section LIKE '%Reasoning%' OR section LIKE '%Intelligence%')");
     else if (key === "science") clauses.push("section LIKE '%Science%'");
     else if (key === "awareness") clauses.push("section LIKE '%Awareness%'");
   }
