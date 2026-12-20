@@ -21,7 +21,7 @@ const PATH = [
 const FEATURES = [
   { emoji: "📚", name: "Question Bank", desc: "4,100+ real previous-year questions with source PDF page numbers — never fabricated.", href: "/questions" },
   { emoji: "⏱️", name: "Mock Tests", desc: "Full-length, subject-wise, chapter-wise and custom papers with the real −1/3 marking.", href: "/mock" },
-  { emoji: "🧠", name: "AI Tutor", desc: "Explanations, formulas and shortcuts — in beginner or advanced mode. Server-side, your key never reaches the browser.", href: "/ai-tutor" },
+  { emoji: "🧠", name: "AI Tutor", desc: "Explanations, formulas and shortcuts — in beginner or advanced mode.", href: "/ai-tutor" },
   { emoji: "🔁", name: "Smart Revision", desc: "Spaced repetition: wrong questions return after 1, 3, 7, 14 and 30 days until they stick.", href: "/revision" },
   { emoji: "📌", name: "Mistake Book & Bookmarks", desc: "Every mistake is saved automatically; bookmark any question and practise them as a set.", href: "/library" },
   { emoji: "⚡", name: "Daily Challenge", desc: "The same 10 questions for everyone, every day. Build your streak without pressure.", href: "/challenge" },

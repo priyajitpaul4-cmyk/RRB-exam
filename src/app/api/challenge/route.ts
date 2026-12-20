@@ -40,7 +40,7 @@ export async function GET(req: Request) {
     };
     if (already) return ok({ ...base, questions: null });
     const questions = todaysChallengeQuestions(examCode, date);
-    if (questions.length === 0) return err("The question bank is not seeded yet — run npm run seed.", 503);
+    if (questions.length === 0) return err("Question bank is unavailable right now — please try again soon.", 503);
     return ok({ ...base, questions });
   });
 }
@@ -60,7 +60,7 @@ export async function POST(req: Request) {
     }
 
     const ids = challengeIds(examCode, date);
-    if (ids.length === 0) return err("The question bank is not seeded yet — run npm run seed.", 503);
+    if (ids.length === 0) return err("Question bank is unavailable right now — please try again soon.", 503);
 
     const answers = body.answers || {};
     // only accept answers for questions in today's paper

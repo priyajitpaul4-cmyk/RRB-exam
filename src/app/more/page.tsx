@@ -10,8 +10,8 @@ const GROUPS: { title: string; items: { emoji: string; name: string; desc: strin
   {
     title: "Study",
     items: [
+      { emoji: "🎯", name: "Practice PYQs", desc: "Exam → subject → topic drill-down through 4,100+ official questions", href: "/practice" },
       { emoji: "🎓", name: "Exams & Syllabus", desc: "Pattern, marks distribution, negative marking & complete chapter-wise syllabus for both exams", href: "/syllabus" },
-      { emoji: "🎯", name: "Practice PYQs", desc: "Topic → chapter → subject → exam navigation through 4,100+ official questions", href: "/practice" },
       { emoji: "⏱️", name: "Mock Tests", desc: "Full-length, PYQ paper, sectional and chapter tests — timer, palette, auto-submit", href: "/mock" },
       { emoji: "🧠", name: "AI Tutor", desc: "Step-by-step explanations in beginner or advanced mode — free of charge, honest about limits", href: "/ai-tutor" },
       { emoji: "🔁", name: "Smart Revision", desc: "Leitner spaced repetition — questions return at 1/3/7/14/30-day intervals", href: "/revision" },
@@ -49,8 +49,8 @@ export default function MorePage() {
   return (
     <div className="mx-auto max-w-3xl space-y-8">
       <div>
-        <h1 className="text-2xl font-black text-navy-800 dark:text-slate-100">Everything in RailPrep Nexus</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">One tap away — nothing hidden behind menus.</p>
+        <h1 className="text-2xl font-black text-navy-800 dark:text-slate-100">More sections</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">All optional — practise first, explore the rest whenever you want.</p>
       </div>
       {GROUPS.map((g) => (
         <section key={g.title}>

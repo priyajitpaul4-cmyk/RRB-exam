@@ -38,14 +38,15 @@
 - **Admin console** (`/admin`, admin-only) — live stats, **PDF/JSON import** with SHA-256 dedup, review queue (fix answer, edit text, publish/unpublish), learner report triage, announcements.
 - **PWA** — installable, offline fallback page, cache-first static assets, **never caches `/api/*`**, app shortcuts for Daily Challenge and AI Tutor.
 - **AI assistant** — server-side LLM proxy with rate limiting + retrieval over the bank. **Requires a real API key** (`AI_API_KEY` env); without it the endpoint returns an honest `503` — no fake responses, and no key is ever exposed to the client.
-- **Beginner onboarding** — first visit asks just three questions (exam → preparation level → daily target). No forced sign-up; **guests get everything**, and registering later *merges* guest progress instead of discarding it.
+- **Simple primary flow** — **Home → Select Examination → Select Subject → Select Topic → Start Practice → View Solution.** The home page asks for one thing only: which exam you're preparing. Every other feature (AI Tutor, mocks, analytics, leaderboards, planner, revision, bookmarks) lives behind an optional “More” menu — nothing is deleted, nothing is forced.
+- **Beginner onboarding** — optional and skippable (exam → preparation level → daily target). No forced sign-up; **guests get everything**, and registering later *merges* guest progress instead of discarding it.
 - **Beginner's Guide (`/start`) & dashboard** — a plain-language path from “I have never opened an RRB paper” to a first mock: what the exam is, what each section pays, how to study in 45 minutes a day, and a dashboard that greets you by name with your exam, today's target and streak.
 - **Daily Challenge** — the same 10 questions for everyone, fresh at 00:00 UTC: one official attempt, +1/−1/3 marking, streaks. Optional, never affects anything.
 - **Study Planner** — a gentle daily checklist with a starter plan per preparation level (“I've never studied for RRB” → understand the pattern → PYQs), week-at-a-glance bars and yesterday's/today's completion.
 - **Leaderboard (optional, privacy-friendly)** — guests never appear, names are anonymised ("Priya K."), you need ≥10 attempts to qualify, and you can hide yourself anytime in Settings. Rankings never affect your study.
 - **Community discussions** — moderated doubt-solving with anonymised names; guests can read but must register to post (anti-spam), reports go to an admin queue, and you can report any post or reply.
 - **Achievements** — quiet milestones (first mock, 100 correct, revision streak) computed from real activity, shown as toasts — never as guilt.
-- **Guided practice drill** — pick exam → subject → chapter → 20 PYQs with source-page links, explained answers and a one-tap "Ask AI Tutor to explain" deep-link.
+- **Guided practice wizard** — exam → subject → topic drill-down with question counts everywhere; a sticky one-thumb "Start Practice" button on mobile; official solution (with source page) revealed after every answer.
 
 ## 🚀 Quick start & deployment
 

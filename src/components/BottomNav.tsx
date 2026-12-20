@@ -10,18 +10,12 @@ const ITEMS = [
   { href: "/practice", label: "Practice", icon: (
     <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></>
   ) },
-  { href: "/mock", label: "Mock Test", icon: (
-    <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>
-  ) },
-  { href: "/ai-tutor", label: "AI Tutor", icon: (
-    <><path d="M12 3a4 4 0 0 1 4 4v1a4 4 0 0 1 .6 6.6l-.6.4v2a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-2a4 4 0 0 1-1-7V7a4 4 0 0 1 4-4z" /><path d="M9 21h6" /></>
-  ) },
   { href: "/more", label: "More", icon: (
     <><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" /><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none" /></>
   ) },
 ];
 
-/** Mobile-only bottom navigation — the five most-used destinations. */
+/** Mobile-only bottom navigation — the PYQ practice path: Home, Practice, More. */
 export default function BottomNav() {
   const pathname = usePathname();
   return (
@@ -29,7 +23,7 @@ export default function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur pb-[env(safe-area-inset-bottom)] dark:border-navy-800 dark:bg-navy-950/95 lg:hidden"
       aria-label="Primary navigation"
     >
-      <div className="mx-auto grid h-16 max-w-lg grid-cols-5">
+      <div className="mx-auto grid h-16 max-w-lg grid-cols-3">
         {ITEMS.map((item) => {
           const active =
             item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);

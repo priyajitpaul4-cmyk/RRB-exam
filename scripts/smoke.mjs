@@ -428,7 +428,7 @@ async function main() {
     let c;
     if (g.json?.status === "not_configured") {
       c = await req("POST", "/api/ai/chat", { jar: jarA, body: { message: "Explain simple interest" } });
-      check("Chat without key → honest 503 (no fake reply)", c.status === 503 && /AI_API_KEY|not configured/i.test(c.json?.error || c.text), `status ${c.status}: ${(c.json?.error || "").slice(0, 80)}`);
+      check("Chat without key → honest 503 (no fake reply)", c.status === 503 && /switched on|not configured/i.test(c.json?.error || c.text), `status ${c.status}: ${(c.json?.error || "").slice(0, 80)}`);
       check("No fake AI content returned", !c.json?.reply);
     } else {
       c = await req("POST", "/api/ai/chat", { jar: jarA, body: { message: "Explain simple interest in one line" } });

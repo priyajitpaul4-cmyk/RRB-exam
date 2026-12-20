@@ -5,7 +5,7 @@
  * - Network-first for pages with offline fallback.
  * - Never caches /api/* (auth, attempts, answers must always be fresh).
  */
-const VERSION = "rn-v2";
+const VERSION = "rn-v3";
 const STATIC_CACHE = `rn-static-${VERSION}`;
 const PAGE_CACHE = `rn-pages-${VERSION}`;
 const OFFLINE_URL = "/offline";
@@ -14,7 +14,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(STATIC_CACHE)
-      .then((cache) => cache.addAll(["/", OFFLINE_URL, "/start", "/more", "/manifest.json", "/icon-192.png", "/icon-512.png"]))
+      .then((cache) => cache.addAll(["/", OFFLINE_URL, "/practice", "/more", "/manifest.json", "/icon-192.png", "/icon-512.png"]))
       .then(() => self.skipWaiting())
   );
 });
