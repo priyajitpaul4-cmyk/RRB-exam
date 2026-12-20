@@ -53,6 +53,13 @@ export async function POST(req: Request) {
         if (body.examCode) filters.examCode = body.examCode;
         if (body.topic) filters.topic = body.topic;
         break;
+      case "topic":
+        if (!body.topic) return err("Select a topic.");
+        filters.topic = body.topic;
+        if (body.examCode) filters.examCode = body.examCode;
+        if (body.section) filters.section = body.section;
+        if (body.chapter) filters.chapter = body.chapter;
+        break;
       case "difficulty":
         if (!body.difficulty) return err("Select a difficulty.");
         filters.difficulty = body.difficulty;

@@ -304,7 +304,7 @@ async function main() {
     check("/admin page renders for admin", page.status === 200, `got ${page.status}`);
     const stuPage = await req("GET", "/admin", { jar: jarA });
     check("/admin redirects students → dashboard", [307, 308].includes(stuPage.status) && (stuPage.headers.get("location") || "").includes("/dashboard"), `got ${stuPage.status} → ${stuPage.headers.get("location")}`);
-    for (const p of ["/admin/upload", "/admin/questions", "/admin/reports", "/admin/announcements"]) {
+    for (const p of ["/admin/upload", "/admin/questions", "/admin/reports", "/admin/announcements", "/admin/community"]) {
       const x = await req("GET", p, { jar: jarC });
       if (x.status !== 200) check(`Admin page ${p}`, false, `got ${x.status}`);
     }
@@ -451,14 +451,74 @@ async function main() {
     check("Mock test hub loads", res.status === 200, `got ${res.status}`);
   }
 
+  // ── 11. Beginner-friendly features: onboarding, planner, challenge, community ──
+  section("11. New beginner features");
+  {
+    const jarB = jarA; // same registered student as section 6
+    const ob = await req("GET", "/api/onboarding", { jar: jarB });
+    check("Onboarding options served", ob.status === 200 && Array.isArray(ob.json?.exams) && ob.json.exams.length >= 2);
+
+    const save = await req("POST", "/api/onboarding", { jar: jarB, body: { prepLevel: "beginner", targetExam: "RRB_NTPC_UG", dailyTarget: 15 } });
+    check("Onboarding saves level + target", save.status === 200 && save.json?.prepLevel === "beginner", JSON.stringify(save.json));
+
+    const dash = await req("GET", "/api/dashboard", { jar: jarB });
+    check("Dashboard reflects onboarding state", dash.json?.user?.prepLevel === "beginner" && dash.json?.user?.onboarded === true, JSON.stringify(dash.json?.user));
+    check("Dashboard weekly series is 7 aligned days", Array.isArray(dash.json?.weekly) && dash.json.weekly.length === 7);
+
+    const pl = await req("GET", "/api/planner", { jar: jarB });
+    check("Planner GET returns today's tasks + week", pl.status === 200 && Array.isArray(pl.json?.tasks) && Array.isArray(pl.json?.week) && pl.json.week.length === 7, JSON.stringify(pl.json).slice(0, 120));
+    const seedPlan = await req("POST", "/api/planner", { jar: jarB, body: { action: "seed-defaults" } });
+    check("Starter plan seeds at least 3 tasks", seedPlan.status === 200 && (seedPlan.json?.created ?? 0) >= 3, JSON.stringify(seedPlan.json));
+
+    const ch0 = await req("GET", "/api/challenge", { jar: jarB });
+    const chQuestions = Array.isArray(ch0.json?.questions) ? ch0.json.questions : null;
+    check("Challenge serves 10 questions or completed state", ch0.status === 200 && (chQuestions !== null || ch0.json?.already), JSON.stringify(ch0.json).slice(0, 120));
+    if (chQuestions) {
+      check("Challenge questions hide answers", chQuestions.every((q) => !("answer" in q)) && chQuestions.length === 10);
+      const answers = Object.fromEntries(chQuestions.map((q) => [q.id, "A"]));
+      const ch1 = await req("POST", "/api/challenge", { jar: jarB, body: { answers } });
+      check("Challenge scores an official attempt", ch1.status === 200 && typeof ch1.json?.score === "number", JSON.stringify(ch1.json).slice(0, 120));
+      const ch2 = await req("GET", "/api/challenge", { jar: jarB });
+      check("Challenge remembers completion + streak", ch2.status === 200 && !!ch2.json?.already && (ch2.json?.streak ?? 0) >= 1, JSON.stringify(ch2.json).slice(0, 120));
+    }
+
+    const post = await req("POST", "/api/discussions", { jar: jarB, body: { title: "Smoke test: best order to cover Maths?", body: "Complete beginner here — should I do Number System or Percentage first?", examCode: "RRB_NTPC_UG", category: "study-plan" } });
+    check("Discussion can be posted by student", post.status === 200 && !!post.json?.id, JSON.stringify(post.json));
+    const discId = post.json?.id;
+    const list = await req("GET", "/api/discussions", { jar: jarB });
+    check("Discussion appears in feed", (list.json?.posts || []).some((p) => p.id === discId));
+    const guestFeed = await req("POST", "/api/discussions", { body: { title: "Guest attempt should be blocked", body: "This guest post must be rejected by the API." } });
+    check("Guest cannot post discussions (403)", guestFeed.status === 403, `got ${guestFeed.status}`);
+    if (discId) {
+      const thread = await req("GET", `/api/discussions/${discId}`, { jar: jarB });
+      check("Thread page API returns the post", thread.status === 200 && thread.json?.post?.id === discId);
+      const reply = await req("POST", `/api/discussions/${discId}`, { jar: jarB, body: { body: "Number System first — percentages build on it." } });
+      check("Reply can be posted", reply.status === 200, JSON.stringify(reply.json));
+    }
+
+    const lb = await req("GET", "/api/leaderboard", { jar: jarB });
+    check("Leaderboard responds with entries + self position", lb.status === 200 && Array.isArray(lb.json?.entries) && "you" in lb.json, JSON.stringify(lb.json).slice(0, 120));
+    const ach = await req("GET", "/api/achievements", { jar: jarB });
+    check("Achievements respond", ach.status === 200 && Array.isArray(ach.json?.achievements), JSON.stringify(ach.json).slice(0, 120));
+
+    const prof = await req("PATCH", "/api/profile", { jar: jarB, body: { prepLevel: "intermediate", leaderboardOptOut: true } });
+    check("Profile saves beginner fields", prof.status === 200, JSON.stringify(prof.json));
+    const lb2 = await req("GET", "/api/leaderboard", { jar: jarB });
+    check("Opt-out reflected in leaderboard payload", lb2.json?.optedOut === true, JSON.stringify(lb2.json?.optedOut));
+    // restore opt-out so later sections see the default state
+    await req("PATCH", "/api/profile", { jar: jarB, body: { leaderboardOptOut: false } });
+  }
+
+
+
   // ── summary ───────────────────────────────────────────────────────────────
   const failed = results.filter((r) => !r.pass);
   console.log(`\n${"═".repeat(70)}`);
   console.log(`SMOKE TEST: ${results.length - failed.length}/${results.length} passed`);
   if (failed.length) {
-    console.log("FAILED:");
-    for (const f of failed) console.log(`  ❌ ${f.name} — ${f.detail}`);
-    process.exitCode = 1;
+    console.log("FAILURES:");
+    for (const f of failed) console.log(`  ✗ ${f.name} — ${f.detail}`);
+    process.exit(1);
   } else {
     console.log("ALL CHECKS PASSED ✅");
   }

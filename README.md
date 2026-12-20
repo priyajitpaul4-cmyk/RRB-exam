@@ -36,8 +36,16 @@
 - **Smart revision (Leitner)** — spaced-repetition boxes, due-today flow, mistakes tracker with resolve, weak-topic alerts.
 - **Question bank explorer** — full-text search (FTS5, porter stemming), filters (exam/chapter/year/session/section/review status), pagination, inline reveal, detail page with **bookmark / note / report-issue**.
 - **Admin console** (`/admin`, admin-only) — live stats, **PDF/JSON import** with SHA-256 dedup, review queue (fix answer, edit text, publish/unpublish), learner report triage, announcements.
-- **PWA** — installable, offline fallback page, cache-first static assets, **never caches `/api/*`**.
+- **PWA** — installable, offline fallback page, cache-first static assets, **never caches `/api/*`**, app shortcuts for Daily Challenge and AI Tutor.
 - **AI assistant** — server-side LLM proxy with rate limiting + retrieval over the bank. **Requires a real API key** (`AI_API_KEY` env); without it the endpoint returns an honest `503` — no fake responses, and no key is ever exposed to the client.
+- **Beginner onboarding** — first visit asks just three questions (exam → preparation level → daily target). No forced sign-up; **guests get everything**, and registering later *merges* guest progress instead of discarding it.
+- **Beginner's Guide (`/start`) & dashboard** — a plain-language path from “I have never opened an RRB paper” to a first mock: what the exam is, what each section pays, how to study in 45 minutes a day, and a dashboard that greets you by name with your exam, today's target and streak.
+- **Daily Challenge** — the same 10 questions for everyone, fresh at 00:00 UTC: one official attempt, +1/−1/3 marking, streaks. Optional, never affects anything.
+- **Study Planner** — a gentle daily checklist with a starter plan per preparation level (“I've never studied for RRB” → understand the pattern → PYQs), week-at-a-glance bars and yesterday's/today's completion.
+- **Leaderboard (optional, privacy-friendly)** — guests never appear, names are anonymised ("Priya K."), you need ≥10 attempts to qualify, and you can hide yourself anytime in Settings. Rankings never affect your study.
+- **Community discussions** — moderated doubt-solving with anonymised names; guests can read but must register to post (anti-spam), reports go to an admin queue, and you can report any post or reply.
+- **Achievements** — quiet milestones (first mock, 100 correct, revision streak) computed from real activity, shown as toasts — never as guilt.
+- **Guided practice drill** — pick exam → subject → chapter → 20 PYQs with source-page links, explained answers and a one-tap "Ask AI Tutor to explain" deep-link.
 
 ## 🚀 Quick start & deployment
 
@@ -86,9 +94,11 @@ npm run build && npm start
 ### Tests
 
 ```bash
-npm test            # node:test suite: scoring (−1/3), syllabus integrity, answer-leak guard, bank integrity, FTS, classify, guest-merge
-npm run smoke       # end-to-end checklist against a running instance (pages, PWA, bank, search,
-                    # practice, mock −1/3 marking, auth, admin, imports, AI) — used by CI and
+npm test            # node:test suite (30 checks): scoring (−1/3), syllabus integrity, answer-leak guard,
+                    # bank integrity, FTS, classify, guest-merge, challenge determinism, anonymised names, starter plans
+npm run smoke       # 93 end-to-end checks against a running instance (pages, PWA, bank, search,
+                    # practice, mock −1/3 marking, auth, admin, imports, AI, onboarding, planner,
+                    # challenge, discussions, leaderboard, achievements) — used by CI and
                     # post-deploy verification: BASE_URL=https://your-host ADMIN_PASSWORD=... npm run smoke
 ```
 
@@ -122,10 +132,11 @@ python3 -m venv .venv && .venv/bin/pip install pypdf pillow pymupdf
 
 ```
 src/
-  app/                  # App Router pages: home, practice, mock, questions,
-                        # dashboard, analytics, revision, library, syllabus,
+  app/                  # App Router pages: home, start (beginner guide), onboarding, practice,
+                        # mock, questions, dashboard, analytics, revision, library, syllabus,
+                        # planner, challenge, leaderboard, community, ai-tutor, more,
                         # announcements, settings, admin/, (auth)/, offline/
-  app/api/              # 37 route handlers (auth, practice, mock, ai, admin…)
+  app/api/              # 44 route handlers (auth, practice, mock, ai, admin, onboarding, planner, challenge, leaderboard, community…)
   components/           # Header, Footer, ui.tsx primitives, QuestionBody…
   lib/                  # db (schema+FTS), auth, syllabus (verified patterns),
                         # questions, attempts (scoring −1/3), ai, pdf-extract/

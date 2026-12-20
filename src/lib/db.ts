@@ -17,6 +17,16 @@ export function getDb(): Database.Database {
   return _db;
 }
 
+function addColumnIfMissing(
+  db: Database.Database,
+  table: string,
+  column: string,
+  ddl: string
+) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+  if (!cols.some((c) => c.name === column)) db.exec(ddl);
+}
+
 function migrate(db: Database.Database) {
   db.exec(`
 CREATE TABLE IF NOT EXISTS users (
@@ -236,6 +246,77 @@ CREATE TABLE IF NOT EXISTS kv (
 );
 `);
 
+  // ── v1.1 beginner-friendly upgrade: onboarding + community tables ─────────
+  addColumnIfMissing(db, "users", "prep_level", "ALTER TABLE users ADD COLUMN prep_level TEXT");
+  addColumnIfMissing(db, "users", "onboarded", "ALTER TABLE users ADD COLUMN onboarded INTEGER NOT NULL DEFAULT 0");
+  addColumnIfMissing(db, "users", "leaderboard_opt_out", "ALTER TABLE users ADD COLUMN leaderboard_opt_out INTEGER NOT NULL DEFAULT 0");
+
+  db.exec(`
+CREATE TABLE IF NOT EXISTS study_tasks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  date TEXT NOT NULL,
+  title TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'custom',
+  subject TEXT,
+  done INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_study_tasks_user_date ON study_tasks(user_id, date);
+
+CREATE TABLE IF NOT EXISTS achievements (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  code TEXT NOT NULL,
+  earned_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(user_id, code)
+);
+CREATE INDEX IF NOT EXISTS idx_achievements_user ON achievements(user_id);
+
+CREATE TABLE IF NOT EXISTS daily_challenge_results (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  date TEXT NOT NULL,
+  exam_code TEXT NOT NULL,
+  total INTEGER NOT NULL,
+  attempted INTEGER NOT NULL,
+  correct INTEGER NOT NULL,
+  score REAL NOT NULL,
+  completed_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, date)
+);
+
+CREATE TABLE IF NOT EXISTS discussions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  exam_code TEXT,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_discussions_created ON discussions(status, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS discussion_replies (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  discussion_id INTEGER NOT NULL REFERENCES discussions(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_replies_discussion ON discussion_replies(discussion_id);
+
+CREATE TABLE IF NOT EXISTS discussion_reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  discussion_id INTEGER,
+  reply_id INTEGER,
+  reporter_id INTEGER,
+  reason TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+`);
+
   // FTS sync triggers (contentless-style mirror kept in question_fts_idx)
   db.exec(`
 CREATE TRIGGER IF NOT EXISTS questions_ai AFTER INSERT ON questions BEGIN
@@ -259,6 +340,27 @@ CREATE TRIGGER IF NOT EXISTS questions_au AFTER UPDATE ON questions BEGIN
     new.chapter, new.topic);
 END;
 `);
+  // FTS self-heal: keep the search index consistent with the questions table.
+  // Older databases (and freshly seeded ones) can end up with an empty FTS
+  // index — rebuild it here whenever the counts diverge.
+  try {
+    const qCount = (db.prepare("SELECT COUNT(*) c FROM questions").get() as { c: number }).c;
+    const fCount = (db.prepare("SELECT COUNT(*) c FROM question_fts_idx").get() as { c: number }).c;
+    if (qCount !== fCount) {
+      db.exec("DELETE FROM question_fts_idx");
+      db.exec(`
+        INSERT INTO question_fts_idx(qid, text, extras, chapter, topic)
+        SELECT id, text,
+          COALESCE(json_extract(options,'$.A.text'),'')||' '||
+          COALESCE(json_extract(options,'$.B.text'),'')||' '||
+          COALESCE(json_extract(options,'$.C.text'),'')||' '||
+          COALESCE(json_extract(options,'$.D.text'),''),
+          chapter, topic FROM questions`);
+      console.log(`[db] FTS index rebuilt (${qCount} questions)`);
+    }
+  } catch (e) {
+    console.warn("[db] FTS self-heal skipped:", e instanceof Error ? e.message : e);
+  }
 }
 
 export type Row = Record<string, unknown>;

@@ -19,6 +19,15 @@ export default async function SyllabusPage({
 
   return (
     <div className="space-y-6">
+      <div className="rounded-2xl border border-navy-100 bg-navy-50 px-5 py-4 text-sm text-navy-900 dark:border-navy-800 dark:bg-navy-900/60 dark:text-slate-200">
+        <p className="font-bold">📖 How to use this page (especially if you&apos;re new)</p>
+        <ol className="mt-1.5 list-inside list-decimal space-y-0.5 text-[13px] text-slate-600 dark:text-slate-300">
+          <li><b>First</b>, understand your exam&apos;s pattern and marking scheme — that&apos;s 2 minutes and tells you where marks come from.</li>
+          <li><b>Then</b>, scan the syllabus section by section — heavier sections (like General Science, 40 questions) deserve more daily time.</li>
+          <li><b>Finally</b>, start practising PYQs chapter by chapter — every chapter card links straight into the question bank.</li>
+        </ol>
+      </div>
+
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-navy-800 dark:text-slate-100">Syllabus &amp; Exam Pattern</h1>
@@ -132,8 +141,15 @@ export default async function SyllabusPage({
         <h2 className="text-lg font-bold text-navy-800 dark:text-slate-100">Complete syllabus</h2>
         {active.syllabus.map((sec) => (
           <div key={sec.key} className="card p-5">
-            <h3 className="font-bold text-navy-700 dark:text-sky-300">{sec.title}</h3>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{sec.guidance}</p>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 className="font-bold text-navy-700 dark:text-sky-300">{sec.title}</h3>
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{sec.guidance}</p>
+              </div>
+              <Link href={`/practice?exam=${active.code}&mode=subject&section=${encodeURIComponent(sec.title)}`} className="btn-secondary flex-none text-xs">
+                Practise {sec.title.split(" ")[0]} PYQs →
+              </Link>
+            </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {sec.chapters.map((ch) => (
                 <div

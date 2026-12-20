@@ -19,10 +19,12 @@ export default function Footer() {
         <div>
           <h4 className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200">Prepare</h4>
           <ul className="space-y-1.5 text-sm text-slate-500 dark:text-slate-400">
-            <li><Link href="/practice" className="hover:text-sky-600">Practice</Link></li>
+            <li><Link href="/practice" className="hover:text-sky-600">Practice PYQs</Link></li>
             <li><Link href="/mock" className="hover:text-sky-600">Mock Tests</Link></li>
-            <li><Link href="/questions" className="hover:text-sky-600">Question Bank</Link></li>
+            <li><Link href="/ai-tutor" className="hover:text-sky-600">AI Tutor</Link></li>
+            <li><Link href="/planner" className="hover:text-sky-600">Study Planner</Link></li>
             <li><Link href="/revision" className="hover:text-sky-600">Smart Revision</Link></li>
+            <li><Link href="/questions" className="hover:text-sky-600">Question Bank</Link></li>
           </ul>
         </div>
         <div>
@@ -31,6 +33,9 @@ export default function Footer() {
             <li><Link href="/syllabus?exam=RRB_TECHNICIAN_III" className="hover:text-sky-600">RRB Technician Grade III</Link></li>
             <li><Link href="/syllabus?exam=RRB_NTPC_UG" className="hover:text-sky-600">RRB NTPC Undergraduate</Link></li>
             <li><Link href="/announcements" className="hover:text-sky-600">Notifications</Link></li>
+            <li><Link href="/leaderboard" className="hover:text-sky-600">Leaderboard &amp; Challenges</Link></li>
+            <li><Link href="/community" className="hover:text-sky-600">Discussions</Link></li>
+            <li><Link href="/start" className="hover:text-sky-600">Beginner&apos;s Guide</Link></li>
           </ul>
         </div>
         <div>

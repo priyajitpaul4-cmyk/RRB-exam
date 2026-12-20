@@ -2,6 +2,7 @@ import { getDb } from "@/lib/db";
 import { ensureUser } from "@/lib/auth";
 import { handler, ok, err, readJson } from "@/lib/api";
 import { DEFAULT_MARKING } from "@/lib/attempts";
+import { syncAchievements } from "@/lib/achievements";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +36,7 @@ export async function POST(req: Request) {
         total=?, attempted=?, correct=?, incorrect=?, unattempted=?, score=?, accuracy=? WHERE id=?`
     ).run(total, attempted, correct, incorrect, Math.max(total - attempted, 0), score, accuracy, attemptId);
 
-    return ok({ attemptId, total, attempted, correct, incorrect, unattempted: Math.max(total - attempted, 0), score, accuracy });
+    const newAchievements = syncAchievements(user.id);
+    return ok({ attemptId, total, attempted, correct, incorrect, unattempted: Math.max(total - attempted, 0), score, accuracy, newAchievements });
   });
 }

@@ -146,7 +146,7 @@ export function retrieve(
   return { context: parts.join("\n\n---\n\n"), sources };
 }
 
-export function systemPrompt(): string {
+export function systemPrompt(mode: "beginner" | "advanced" = "beginner"): string {
   return [
     "You are RailPrep Nexus AI, a study assistant for Indian Railway competitive exams (RRB Technician Grade III and RRB NTPC Undergraduate).",
     "Rules:",
@@ -156,6 +156,9 @@ export function systemPrompt(): string {
     "4. For mathematics show every calculation step. For reasoning explain the logic. For science explain the concept. For general awareness give context and note if a fact is time-sensitive.",
     "5. If the provided context does not contain the answer, say so honestly instead of guessing. You may still answer from general knowledge, but mark it 'from general knowledge — verify'.",
     "6. Be concise, encouraging and exam-focused. Use simple English suitable for a candidate preparing in self-study.",
+    mode === "advanced"
+      ? "7. ADVANCED MODE: assume the student knows basic formulas. Include speed techniques, option-elimination heuristics, expected time per question and cross-topic shortcuts where they exist."
+      : "7. BEGINNER MODE: assume zero prior preparation. Define every term, give the simplest method first (not the fastest), and state the exam-weight of the topic. Avoid jargon; if you must use a term, explain it in one line.",
   ].join("\n");
 }
 
@@ -170,7 +173,7 @@ export class AiError extends Error {
 export async function chatComplete(
   userId: number,
   messages: ChatMessage[],
-  opts: { questionId?: string; examCode?: string } = {}
+  opts: { questionId?: string; examCode?: string; mode?: "beginner" | "advanced" } = {}
 ): Promise<{ reply: string; sources: AiSource[]; usage: { prompt: number; completion: number } }> {
   if (!aiConfigured()) {
     throw new AiError(
@@ -189,7 +192,7 @@ export async function chatComplete(
   const lastUser = [...messages].reverse().find((m) => m.role === "user");
   const { context, sources } = retrieve(lastUser?.content || "", opts);
 
-  const system = systemPrompt() + (context ? `\n\nContext:\n${context}` : "\n\nNo additional context was retrieved for this question — answer from general knowledge and say so.");
+  const system = systemPrompt(opts.mode) + (context ? `\n\nContext:\n${context}` : "\n\nNo additional context was retrieved for this question — answer from general knowledge and say so.");
 
   const res = await fetch(`${baseUrl()}/chat/completions`, {
     method: "POST",

@@ -29,6 +29,11 @@ function getAnnouncements(): Announcement[] {
 
 const FEATURES = [
   {
+    icon: "🧭",
+    title: "Start from zero — literally",
+    text: "A guided 8-step path onboarding picks your exam and level, then hands you exactly what to do next.",
+  },
+  {
     icon: "🎯",
     title: "Real PYQs, page-traceable",
     text: "Every question is extracted from official RRB answer keys with source PDF and page number — never fabricated.",
@@ -39,24 +44,19 @@ const FEATURES = [
     text: "90-minute timer, question palette, mark-for-review, auto-submit and −1/3 negative marking exactly like the real CBT.",
   },
   {
+    icon: "🧠",
+    title: "AI Tutor in plain language",
+    text: "Step-by-step explanations in beginner or advanced mode. Server-side, honest about its limits, never the answer key.",
+  },
+  {
     icon: "📈",
-    title: "Honest analytics",
-    text: "Section-wise accuracy, speed, weak chapters and streaks computed from your actual activity — no fake numbers.",
+    title: "Progress you actually feel",
+    text: "Accuracy, streaks and weak topics explained in simple words — with fixes, not just numbers.",
   },
   {
     icon: "🔁",
-    title: "Smart revision",
-    text: "Spaced-repetition queue surfaces questions you got wrong or flagged, right when you're about to forget them.",
-  },
-  {
-    icon: "📱",
-    title: "Installable offline PWA",
-    text: "Install RailPrep Nexus on your phone and keep practicing — the app shell and question bank work offline.",
-  },
-  {
-    icon: "🧠",
-    title: "AI doubt-solver (opt-in)",
-    text: "Backend-proxied LLM assistant with RAG over the question bank — enabled only when a real API key is configured.",
+    title: "Never forget what you learned",
+    text: "Spaced revision brings wrong questions back on days 1, 3, 7, 14 and 30 — exactly before you forget.",
   },
 ];
 
@@ -76,30 +76,41 @@ export default function HomePage() {
             Powered by official answer keys · CBT 2026 cycles
           </span>
           <h1 className="mt-4 text-3xl font-black leading-tight sm:text-5xl">
-            Crack RRB Technician Grade III &amp; NTPC CBT-1 with <span className="text-sky-400">real PYQs</span>
+            From beginner to <span className="text-sky-400">Railway Exam Champion</span>
           </h1>
           <p className="mt-4 max-w-2xl text-slate-300 sm:text-lg">
-            4,100+ genuine previous-year questions extracted from official answer keys — with explanations, official
-            mock-test mechanics, performance analytics and smart revision. Nothing invented, everything traceable.
+            RRB Technician Grade III &amp; NTPC UG — learn from zero, practise 4,100+ real previous-year questions,
+            take official-pattern mocks and never forget what you studied. No experience needed to start.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/mock" className="btn bg-sky-500 px-6 py-3 text-base font-bold text-white hover:bg-sky-400">
-              Take a Mock Test →
+            <Link href="/onboarding" className="btn bg-sky-500 px-6 py-3 text-base font-bold text-white hover:bg-sky-400">
+              Start free — set up my path →
             </Link>
             <Link
               href="/practice"
               className="btn border border-white/25 bg-white/5 px-6 py-3 text-base font-bold text-white hover:bg-white/10"
             >
-              Start Practice
+              Practise PYQs now
             </Link>
           </div>
           <div className="mt-8 flex flex-wrap gap-6 text-sm text-slate-300">
-            <span>✅ 4,100 verified PYQs</span>
+            <span>✅ 4,100 real PYQs</span>
             <span>✅ Official −1/3 marking</span>
-            <span>✅ Works offline</span>
-            <span>✅ Guest mode — no signup needed</span>
+            <span>✅ Works offline (PWA)</span>
+            <span>✅ No registration needed to start</span>
           </div>
         </div>
+      </section>
+
+      {/* Zero-experience quick start */}
+      <section className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-sky-200 bg-sky-50 p-5 sm:flex-row sm:items-center dark:border-sky-500/30 dark:bg-sky-500/10">
+        <div>
+          <p className="font-bold text-navy-800 dark:text-sky-200">Never prepared for a railway exam before? Start here.</p>
+          <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
+            8 simple steps — understand the exam → syllabus → subject → topic → PYQs → mock → mistakes → improve.
+          </p>
+        </div>
+        <Link href="/start" className="btn-primary flex-none">Beginner&apos;s guide →</Link>
       </section>
 
       {/* Exams */}
@@ -179,7 +190,7 @@ export default function HomePage() {
 
       {/* Features */}
       <section>
-        <h2 className="mb-4 text-xl font-bold text-navy-800 dark:text-slate-100">Built for serious aspirants</h2>
+        <h2 className="mb-4 text-xl font-bold text-navy-800 dark:text-slate-100">Powerful features, beginner-simple experience</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f) => (
             <div key={f.title} className="card p-5">

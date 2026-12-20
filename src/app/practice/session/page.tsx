@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import QuestionBody, { OptionState } from "@/components/QuestionBody";
 import { Badge, Toast } from "@/components/ui";
 
@@ -236,6 +237,17 @@ export default function PracticeSessionPage() {
                 </p>
               )}
               {!selected && <p className="mt-1 text-sm text-slate-500">You skipped this question.</p>}
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <Link
+                  href={`/ai-tutor?questionId=${encodeURIComponent(q!.id)}&prompt=${encodeURIComponent(`Explain this question step by step${reveal.correct ? "" : " — why is the official answer correct and why is my choice wrong"}?`)}`}
+                  className="btn-secondary text-xs"
+                >
+                  🧠 Ask AI Tutor to explain
+                </Link>
+                <Link href={`/questions/${encodeURIComponent(q!.id)}`} className="text-xs font-semibold text-sky-600 hover:underline">
+                  Details & notes →
+                </Link>
+              </div>
               <button onClick={next} className="btn-primary mt-3 w-full sm:w-auto">
                 {idx + 1 >= state.questions.length ? "Finish session →" : "Next question →"}
               </button>

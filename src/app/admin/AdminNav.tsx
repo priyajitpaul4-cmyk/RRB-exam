@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/admin/reports", label: "🚩 Reports" },
   { href: "/admin/announcements", label: "📣 Announcements" },
   { href: "/admin/upload", label: "⬆️ Import" },
+  { href: "/admin/community", label: "💬 Community" },
 ];
 
 export default function AdminNav() {

@@ -2,6 +2,7 @@ import { getDb } from "@/lib/db";
 import { ensureUser } from "@/lib/auth";
 import { streakDays } from "@/lib/attempts";
 import { examCounts, queryQuestions, listSessions } from "@/lib/questions";
+import { todayUTC, getChallengeResult, challengeStreak } from "@/lib/challenge";
 import { handler, ok } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -31,12 +32,21 @@ export async function GET() {
         .get(user.id) as { c: number }
     ).c;
 
-    const weekly = db
+    const weeklyRows = db
       .prepare(
         `SELECT date, attempted, correct, time_sec FROM daily_stats
          WHERE user_id=? AND date >= date('now','-6 days') ORDER BY date`
       )
       .all(user.id) as { date: string; attempted: number; correct: number; time_sec: number }[];
+    // Canonical 7-column series so the chart aligns to real calendar days.
+    const weeklyMap = new Map(weeklyRows.map((r) => [r.date, r]));
+    const weekly: { date: string; attempted: number; correct: number; time_sec: number }[] = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setUTCDate(d.getUTCDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      weekly.push(weeklyMap.get(key) ?? { date: key, attempted: 0, correct: 0, time_sec: 0 });
+    }
 
     const recentAttempts = db
       .prepare(
@@ -113,12 +123,23 @@ export async function GET() {
       db.prepare("SELECT COUNT(*) c FROM bookmarks WHERE user_id=?").get(user.id) as { c: number }
     ).c;
 
+    const challenge = getChallengeResult(user.id);
     return ok({
       user: {
         name: user.name,
         role: user.role,
         targetExam: user.target_exam,
         dailyTarget: user.daily_target,
+        prepLevel: user.prep_level,
+        onboarded: user.onboarded === 1,
+      },
+      challenge: {
+        date: todayUTC(),
+        completed: Boolean(challenge),
+        result: challenge
+          ? { correct: challenge.correct, total: challenge.total, score: challenge.score }
+          : null,
+        streak: challengeStreak(user.id),
       },
       stats: {
         bankTotal,

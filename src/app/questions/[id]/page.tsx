@@ -2,7 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
 import QuestionBody from "@/components/QuestionBody";
+import { approachFor } from "@/lib/approach";
+import { subjectKey } from "@/lib/syllabus";
 import { Badge, Modal, SectionHeading, Spinner, Toast } from "@/components/ui";
 
 type Detail = {
@@ -155,6 +158,41 @@ export default function QuestionDetailPage() {
           <span>📄 {q.sourcePdf || "—"}</span>
           <span>Page {q.page ?? "—"}</span>
           <span>ID: {q.id}</span>
+        </div>
+
+        <div className="mt-4 border-t border-slate-100 pt-4 dark:border-navy-800">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-bold text-slate-700 dark:text-slate-200">💡 {approachFor(subjectKey(q.section)).title}</h2>
+            <Link
+              href={`/ai-tutor?questionId=${encodeURIComponent(q.id)}&prompt=${encodeURIComponent("Explain this question step by step in simple language.")}`}
+              className="btn-secondary text-xs"
+            >
+              🧠 Ask AI Tutor
+            </Link>
+          </div>
+          <ul className="mt-2 list-inside list-disc space-y-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+            {approachFor(subjectKey(q.section)).points.slice(0, 4).map((pt, i) => (
+              <li key={i}>{pt}</li>
+            ))}
+          </ul>
+          {approachFor(subjectKey(q.section)).formulas && (
+            <details className="mt-2">
+              <summary className="cursor-pointer text-xs font-semibold text-sky-700 hover:underline dark:text-sky-400">
+                Show key formulas →
+              </summary>
+              <div className="mt-2 overflow-hidden rounded-lg border border-slate-100 dark:border-navy-800">
+                {approachFor(subjectKey(q.section)).formulas!.map((f) => (
+                  <div key={f.name} className="grid grid-cols-[auto_1fr] gap-3 border-b border-slate-50 px-3 py-1.5 text-[11px] last:border-0 dark:border-navy-900">
+                    <span className="font-bold text-slate-500 dark:text-slate-400">{f.name}</span>
+                    <span className="text-slate-600 dark:text-slate-300">{f.formula}</span>
+                  </div>
+                ))}
+              </div>
+            </details>
+          )}
+          <p className="mt-2 text-[10px] text-slate-400">
+            General study strategy and formulas — not a substitute for the official answer key. AI-generated explanations must always be verified.
+          </p>
         </div>
       </div>
 

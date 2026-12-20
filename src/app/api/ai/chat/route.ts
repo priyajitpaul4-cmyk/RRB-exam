@@ -9,6 +9,7 @@ type Body = {
   conversationId?: number | null;
   questionId?: string;
   examCode?: string;
+  mode?: "beginner" | "advanced";
 };
 
 export async function POST(req: Request) {
@@ -22,7 +23,7 @@ export async function POST(req: Request) {
       const result = await chatComplete(
         user.id,
         [{ role: "user", content: message }],
-        { questionId: body.questionId, examCode: body.examCode }
+        { questionId: body.questionId, examCode: body.examCode, mode: body.mode === "advanced" ? "advanced" : "beginner" }
       );
       const conversationId = saveConversation(
         user.id,
