@@ -14,6 +14,9 @@ export type SessionUser = {
   daily_target: number;
   theme: string;
   created_at: string;
+  prep_level: string | null;
+  onboarded: number;
+  leaderboard_opt_out: number;
 };
 
 let _secret: string | null = null;
@@ -97,7 +100,8 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   const db = getDb();
   const row = db
     .prepare(
-      `SELECT u.id, u.email, u.name, u.role, u.target_exam, u.daily_target, u.theme, u.created_at
+      `SELECT u.id, u.email, u.name, u.role, u.target_exam, u.daily_target, u.theme, u.created_at,
+              u.prep_level, u.onboarded, u.leaderboard_opt_out
        FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.token = ? AND s.expires_at > datetime('now')`
     )
@@ -121,7 +125,8 @@ export async function ensureUser(): Promise<SessionUser> {
   await createSession(id, undefined);
   const row = db
     .prepare(
-      `SELECT id, email, name, role, target_exam, daily_target, theme, created_at FROM users WHERE id = ?`
+      `SELECT id, email, name, role, target_exam, daily_target, theme, created_at,
+              prep_level, onboarded, leaderboard_opt_out FROM users WHERE id = ?`
     )
     .get(id) as SessionUser;
   return row;

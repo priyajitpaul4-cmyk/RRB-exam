@@ -1,6 +1,7 @@
 import { getDb } from "@/lib/db";
 import { ensureUser } from "@/lib/auth";
 import { toView, QuestionRow } from "@/lib/questions";
+import { syncAchievements } from "@/lib/achievements";
 import { handler, ok, err, readJson } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +27,8 @@ export async function POST(req: Request) {
     getDb()
       .prepare("INSERT INTO bookmarks (user_id, question_id) VALUES (?, ?) ON CONFLICT DO NOTHING")
       .run(user.id, questionId);
-    return ok({ ok: true, bookmarked: true });
+    const newAchievements = syncAchievements(user.id);
+    return ok({ ok: true, bookmarked: true, newAchievements });
   });
 }
 

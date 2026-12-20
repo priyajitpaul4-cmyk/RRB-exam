@@ -47,6 +47,17 @@ export async function PATCH(req: Request) {
       db.prepare("UPDATE users SET daily_target=? WHERE id=?").run(dailyTarget, user.id);
     if (body.theme !== undefined) db.prepare("UPDATE users SET theme=? WHERE id=?").run(theme, user.id);
 
+    const level = str(body.prepLevel, 20);
+    if (["beginner", "intermediate", "advanced"].includes(level)) {
+      db.prepare("UPDATE users SET prep_level=?, onboarded=1 WHERE id=?").run(level, user.id);
+    }
+    if (typeof body.leaderboardOptOut === "boolean") {
+      db.prepare("UPDATE users SET leaderboard_opt_out=? WHERE id=?").run(body.leaderboardOptOut ? 1 : 0, user.id);
+    }
+    if (body.resetOnboarding === true) {
+      db.prepare("UPDATE users SET onboarded=0 WHERE id=?").run(user.id);
+    }
+
     // password change
     if (body.currentPassword || body.newPassword) {
       const row = db.prepare("SELECT password_hash, salt FROM users WHERE id=?").get(user.id) as

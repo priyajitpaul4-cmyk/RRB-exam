@@ -34,14 +34,19 @@ db.pragma("foreign_keys = ON");
 // --- ensure schema (reuse the app's migration by importing compiled? simpler: inline minimal) ---
 {
   const schemaSrc = fs.readFileSync(path.join(root, "src/lib/db.ts"), "utf8");
-  // Execute the SQL block from db.ts by invoking the app module through tsx-less approach:
-  // db.ts is TypeScript; instead run migrations via a tiny SQL extraction.
-  const match = schemaSrc.match(/db\.exec\(`([\s\S]*?)`\);/);
-  if (!match) throw new Error("Could not locate schema SQL in src/lib/db.ts");
-  db.exec(match[1]);
-  const trig = [...schemaSrc.matchAll(/db\.exec\(`([\s\S]*?)`\);/g)].map((m) => m[1]);
-  // triggers live in the second db.exec block
-  if (trig[1]) db.exec(trig[1]);
+  // Execute every db.exec(`...`) SQL block from db.ts — schema, community
+  // tables and FTS triggers alike — so a fresh seed always matches runtime.
+  const blocks = [...schemaSrc.matchAll(/db\.exec\(`([\s\S]*?)`\);/g)].map((m) => m[1]);
+  if (!blocks.length) throw new Error("Could not locate schema SQL in src/lib/db.ts");
+  for (const b of blocks) db.exec(b);
+  // user-table extensions (guarded — no-op when already present)
+  for (const sql of [
+    "ALTER TABLE users ADD COLUMN prep_level TEXT",
+    "ALTER TABLE users ADD COLUMN onboarded INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE users ADD COLUMN leaderboard_opt_out INTEGER NOT NULL DEFAULT 0",
+  ]) {
+    try { db.exec(sql); } catch { /* column already exists */ }
+  }
 }
 
 const files = fs.readdirSync(RAW).filter((f) => f.endsWith(".json"));

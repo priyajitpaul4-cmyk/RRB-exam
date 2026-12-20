@@ -1,6 +1,7 @@
 import { getDb } from "@/lib/db";
 import { ensureUser } from "@/lib/auth";
 import { finishAttempt, rankFor, Marking } from "@/lib/attempts";
+import { syncAchievements } from "@/lib/achievements";
 import { handler, ok, err, readJson } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -61,12 +62,14 @@ export async function POST(req: Request) {
     });
 
     const rank = rankFor(attempt.id);
+    const newAchievements = syncAchievements(user.id);
     return ok({
       ...res, // includes attemptId
       durationSec: cfg.durationSec || 5400,
       timeTakenSec: timeTaken,
       late,
       rank,
+      newAchievements,
     });
   });
 }

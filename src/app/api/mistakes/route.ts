@@ -1,6 +1,7 @@
 import { getDb } from "@/lib/db";
 import { ensureUser } from "@/lib/auth";
 import { toView, QuestionRow } from "@/lib/questions";
+import { syncAchievements } from "@/lib/achievements";
 import { handler, ok, err, readJson } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -34,6 +35,7 @@ export async function POST(req: Request) {
     getDb()
       .prepare("UPDATE mistakes SET resolved=? WHERE user_id=? AND question_id=?")
       .run(resolved ? 1 : 0, user.id, questionId);
-    return ok({ ok: true });
+    const newAchievements = syncAchievements(user.id);
+    return ok({ ok: true, newAchievements });
   });
 }

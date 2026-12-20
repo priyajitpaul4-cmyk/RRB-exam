@@ -1,6 +1,7 @@
 import { getDb } from "@/lib/db";
 import { ensureUser } from "@/lib/auth";
 import { handler, ok, err, readJson } from "@/lib/api";
+import { syncAchievements } from "@/lib/achievements";
 
 export const dynamic = "force-dynamic";
 
@@ -30,13 +31,15 @@ export async function POST(req: Request) {
       db.prepare(
         `UPDATE mistakes SET resolved=1 WHERE user_id=? AND question_id=? AND wrong_count<=2`
       ).run(user.id, questionId);
-      return ok({ questionId, box, nextDueDays: INTERVALS[box] });
+      const newAchievements = syncAchievements(user.id);
+      return ok({ questionId, box, nextDueDays: INTERVALS[box], newAchievements });
     }
     db.prepare(
       `UPDATE revision_queue SET box=1, correct_streak=0, due_at=datetime('now'),
          last_reviewed_at=datetime('now') WHERE user_id=? AND question_id=?`
     ).run(user.id, questionId);
     db.prepare(`UPDATE mistakes SET resolved=0 WHERE user_id=? AND question_id=?`).run(user.id, questionId);
-    return ok({ questionId, box: 1, nextDueDays: 1 });
+    const newAchievements = syncAchievements(user.id);
+    return ok({ questionId, box: 1, nextDueDays: 1, newAchievements });
   });
 }
