@@ -4,18 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const ITEMS = [
-  { href: "/", label: "Home", icon: (
-    <path d="M3 10.5 12 3l9 7.5M5 9.5V21h5v-6h4v6h5V9.5" />
-  ) },
-  { href: "/practice", label: "Practice", icon: (
-    <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></>
-  ) },
-  { href: "/more", label: "More", icon: (
-    <><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" /><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none" /></>
-  ) },
+  { href: "/", label: "Home", icon: (<path d="M3 10.5 12 3l9 7.5M5 9.5V21h5v-6h4v6h5V9.5" />) },
+  { href: "/practice", label: "Practice", icon: (<><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></>) },
+  { href: "/syllabus", label: "Syllabus", icon: (<><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></>) },
+  { href: "/calculator", label: "Calculator", icon: (<><rect x="4" y="2" width="16" height="20" rx="2" /><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01" /></>) },
+  { href: "/more", label: "More", icon: (<><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" /><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none" /></>) },
 ];
 
-/** Mobile-only bottom navigation — the PYQ practice path: Home, Practice, More. */
+/** Mobile-only bottom navigation — Home, Practice, Syllabus, Calculator, More. */
 export default function BottomNav() {
   const pathname = usePathname();
   return (
@@ -23,7 +19,7 @@ export default function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur pb-[env(safe-area-inset-bottom)] dark:border-navy-800 dark:bg-navy-950/95 lg:hidden"
       aria-label="Primary navigation"
     >
-      <div className="mx-auto grid h-16 max-w-lg grid-cols-3">
+      <div className="mx-auto grid h-16 max-w-lg grid-cols-5">
         {ITEMS.map((item) => {
           const active =
             item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);

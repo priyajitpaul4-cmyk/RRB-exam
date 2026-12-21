@@ -11,9 +11,11 @@ const GROUPS: { title: string; items: { emoji: string; name: string; desc: strin
     title: "Study",
     items: [
       { emoji: "🎯", name: "Practice PYQs", desc: "Exam → subject → topic drill-down through 4,100+ official questions", href: "/practice" },
-      { emoji: "🎓", name: "Exams & Syllabus", desc: "Pattern, marks distribution, negative marking & complete chapter-wise syllabus for both exams", href: "/syllabus" },
+      { emoji: "🎓", name: "Syllabus", desc: "Complete chapter-wise syllabus with topic search and completion tracking for both exams", href: "/syllabus" },
+      { emoji: "📋", name: "Exam Pattern & Marks", desc: "Stages, subjects, questions, marks, duration, negative marking and selection process", href: "/exam-pattern" },
+      { emoji: "🧮", name: "Marks Calculator", desc: "Enter correct / wrong / unattempted and see your score, accuracy and attempt rate instantly", href: "/calculator" },
       { emoji: "⏱️", name: "Mock Tests", desc: "Full-length, PYQ paper, sectional and chapter tests — timer, palette, auto-submit", href: "/mock" },
-      { emoji: "🧠", name: "AI Tutor", desc: "Step-by-step explanations in beginner or advanced mode — free of charge, honest about limits", href: "/ai-tutor" },
+      { emoji: "🧠", name: "AI Agent", desc: "Step-by-step explanations of concepts and PYQs in beginner or advanced mode — honest about limits", href: "/ai-tutor" },
       { emoji: "🔁", name: "Smart Revision", desc: "Leitner spaced repetition — questions return at 1/3/7/14/30-day intervals", href: "/revision" },
     ],
   },
@@ -30,7 +32,7 @@ const GROUPS: { title: string; items: { emoji: string; name: string; desc: strin
   {
     title: "Community & challenges",
     items: [
-      { emoji: "🏆", name: "Leaderboard & Challenges", desc: "Weekly and monthly rankings — optional and anonymous", href: "/leaderboard" },
+      { emoji: "🏆", name: "Leaderboard & Challenges", desc: "All-time, weekly, monthly and exam-wise rankings — optional, anonymous, server-validated", href: "/leaderboard" },
       { emoji: "⚡", name: "Daily Challenge", desc: "Same 10 questions for everyone today — build your streak", href: "/challenge" },
       { emoji: "💬", name: "Discussions", desc: "Ask doubts and help juniors — moderated with report tools", href: "/community" },
       { emoji: "📣", name: "Notifications", desc: "Exam news, date changes and official updates", href: "/announcements" },

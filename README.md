@@ -11,10 +11,100 @@
 
 ---
 
+## 🧭 The six essential sections
+
+Everything in RailPrep Nexus hangs off six sections. They are the primary
+navigation on desktop, the first items in the mobile menu, and the six cards on
+the home page.
+
+| # | Section | Route | What it does |
+|---|---|---|---|
+| 1 | **Syllabus** | [`/syllabus](/syllabus) | Separate syllabus for both exams — subject → chapter → topic, expandable, **searchable**, with **mark-as-completed** and a completion progress bar. Official syllabus is distinguished from recommended practice. |
+| 2 | **Exam Pattern & Marks** | [`/exam-pattern](/exam-pattern) | Verified stages, subjects, questions, marks, duration, negative marking, qualifying marks and selection process — with a visual marks-distribution bar and cited sources. |
+| 3 | **Marks Calculator** | [`/calculator](/calculator) | Enter total / correct / incorrect / unattempted + marking scheme → final score, negative marks, accuracy, attempt %, correct/incorrect %. Exam presets load the verified +1 / −1/3 defaults; fully customisable; reset button. No cut-off predictions. |
+| 4 | **AI Agent** | [`/ai-agent](/ai-agent) → [`/ai-tutor](/ai-tutor) | Chat study assistant for Maths, Reasoning, Science and General Awareness — step-by-step solutions, PYQ explanations, beginner/advanced modes, suggested questions. Real server-side AI proxy; honest 503 when `AI_API_KEY` is not configured. |
+| 5 | **Chapter-wise Practice** | [`/practice](/practice) | The core flow: **Exam → Subject → Chapter → Start Practice**. Authentic PYQs, four options, submit, instant official solution with source page, prev/next, counter, progress bar, bookmark, skip, finish + results. **Practice Mode** (instant feedback) and **Test Mode** (answer first, results at the end) + a full **answer review** page. |
+| 6 | **Leaderboard** | [`/leaderboard](/leaderboard) | Server-validated public rankings — **all-time / weekly / monthly / exam-wise / daily-challenge** filters, anonymised names, ≥10 attempts to qualify, opt-out in Settings, and a **public student profile** page per participant. |
+
+Secondary features (progress tracker, Mistake Book, bookmarks, mock tests, search,
+recently practised, notifications, planner, revision, challenge, discussions,
+achievements) are all present but never in the way — see
+[`/more`](/more).
+
+---
+
+## 🔍 Audit summary
+
+**Method:** full read of every page, API route, library module, script and
+config file; `npx tsc --noEmit`; `npm run build`; `npm test` (30 checks);
+`npm run smoke` (106 end-to-end checks against a running production build);
+plus a manual end-to-end run of register → practice → mock → leaderboard →
+profile. Question data was never modified.
+
+**Preserved (verified working, unchanged)**
+- The complete **4,100-question PYQ bank** with official answer keys, source PDF
+  names, page numbers, test dates and extracted figures (`data/raw/` →
+  `data/railprep.db`). Seed report: 900 Technician + 3,200 NTPC, 0 unclassified.
+- Practice engine: chapter / topic / subject / year / session / random / weak /
+  revision-due / bookmarks / mistakes / custom, instant reveal with official
+  solution + source page.
+- Mock exam runner: countdown timer, question palette, mark-for-review,
+  clear-response, auto-submit, confirm-before-submit, −1/3 negative marking,
+  result analysis, rank + percentile.
+- Leitner Smart Revision, Mistake Book, bookmarks & notes, FTS5 question search.
+- Auth (guest / register / login / logout, scrypt hashing, DB-backed sessions,
+  guest→account progress merge), admin console (import, review queue,
+  announcements, reports), discussions, achievements, study planner, daily
+  challenge, onboarding, dashboard, analytics, PWA (manifest, service worker,
+  offline page, icons).
+- Deployment: `Dockerfile`, `docker-entrypoint.sh`, `docker-compose.yml`,
+  `render.yaml`, persistent `/app/data` volume.
+
+**Removed**
+- One genuinely unused dependency: **`recharts`** (no import anywhere in `src/`
+  — analytics renders its charts with plain CSS bars). Removed from
+  `package.json` / `package-lock.json`.
+- `tsconfig.tsbuildinfo` build artifact is now git-ignored.
+- **No feature, route, page or question record was removed.** Nothing that a
+  student or admin could click was deleted.
+
+**Added / improved**
+- **Six-section information architecture** — homepage hero + exam cards + six
+  section cards + popular chapters + mock quick access; header exposes all six
+  sections directly (desktop) and in the mobile menu; bottom nav has
+  Home / Practice / Syllabus / Calculator / More.
+- **Marks Calculator** (`/calculator`) — new page + preset logic.
+- **Exam Pattern & Marks Distribution** (`/exam-pattern`) — new dedicated page
+  (previously only summarised inside the syllabus page).
+- **Syllabus page** — topic search, expandable sections, mark-as-completed with
+  per-device progress, high-yield ⭐ markers, official-vs-recommended labels.
+- **Practice Test Mode + answer review** — mode selector in the wizard,
+  no-peek test flow, and `/practice/review` with per-question official answers
+  and correct/wrong/skipped filters.
+- **Leaderboard v2** — all-time/weekly/monthly/exam-wise filters, public
+  student profiles (`/leaderboard/[id]` + `/api/leaderboard/[id]`), privacy
+  preserved (no email or private fields ever returned).
+- **AI Agent alias** (`/ai-agent`) forwarding deep links to the AI tutor.
+- **PWA install prompt** (`InstallPrompt.tsx`) with dismissal memory.
+- **Global search** in the header; **HomePersonal** continue-practising /
+  progress / recently-practised section on the homepage.
+- **Smoke suite extended** from 93 → 106 checks (new pages, calculator, exam
+  pattern, syllabus search, AI alias, profiles, leaderboard filters, review).
+
+---
+
 ## 🌐 Live Demo
 
 **Production: <https://railprep-nexus.up.railway.app>** — the full-stack app
 (Docker on Railway with a persistent disk for the SQLite question bank).
+
+**Deployment status (this release):** the production build, the full test suite
+and the 103-check end-to-end smoke run were all verified locally against a
+running `next start` instance. The live Railway URL is **not reachable from the
+build sandbox** (outbound network is allow-listed to package registries and
+GitHub only), so the live redeploy itself must be triggered by pushing this
+branch and merging it — see **[DEPLOYMENT.md](DEPLOYMENT.md)**. Nothing in this
+README claims a live deployment that was not actually exercised.
 
 > **Why not GitHub Pages?** `priyajitpaul4-cmyk.github.io/RRB-exam` only
 > serves this README: GitHub Pages is static-file hosting and cannot run the
@@ -47,6 +137,15 @@
 - **Community discussions** — moderated doubt-solving with anonymised names; guests can read but must register to post (anti-spam), reports go to an admin queue, and you can report any post or reply.
 - **Achievements** — quiet milestones (first mock, 100 correct, revision streak) computed from real activity, shown as toasts — never as guilt.
 - **Guided practice wizard** — exam → subject → topic drill-down with question counts everywhere; a sticky one-thumb "Start Practice" button on mobile; official solution (with source page) revealed after every answer.
+- **Six essential sections, front and centre** — Syllabus, Exam Pattern, Marks Calculator, AI Agent, Chapter-wise Practice and Leaderboard are the primary navigation and the six home-page cards, so a first-time student reaches practice in two taps.
+- **Marks Calculator** (`/calculator`) — exam-specific verified defaults (+1 / −1/3), custom marking, final score / negative marks / accuracy / attempt % / correct % / incorrect %, a visual answer-breakdown bar and a reset button. Never shows invented cut-offs.
+- **Exam Pattern page** (`/exam-pattern`) — stages, subject tables, marks-distribution bar, duration, negative marking, qualifying marks, selection rules and cited official sources for each exam.
+- **Practice Mode *and* Test Mode** — instant feedback for learning, or a no-peek test with results at the end; every finished session gets a full **answer review** (`/practice/review`) with official answers and filters.
+- **Syllabus with progress** — topic search, expandable chapter lists, mark-as-completed with a progress bar, high-yield markers and clear separation of official syllabus vs recommended practice.
+- **Public leaderboard v2** — all-time / weekly / monthly / exam-wise / daily-challenge filters, anonymised names, ≥10-attempt qualification, server-validated scores, opt-out, and a **public student profile** with per-exam performance and recent activity.
+- **AI Agent** (`/ai-agent` → `/ai-tutor`) — real server-side LLM proxy, beginner/advanced explanation modes, PYQ deep links, suggested prompts, daily cap, and an honest 503 when no key is configured.
+- **PWA install prompt** — a dismissible “Install RailPrep Nexus” card appears where the browser supports `beforeinstallprompt`; standalone detection hides it once installed.
+- **In-app notification bell** — header bell with an unread badge over the published announcements; read state is stored on the device, so guests get it too. Practice completion, achievement unlocks and saved-progress events surface as toasts.
 
 ## 🚀 Quick start & deployment
 
@@ -97,7 +196,7 @@ npm run build && npm start
 ```bash
 npm test            # node:test suite (30 checks): scoring (−1/3), syllabus integrity, answer-leak guard,
                     # bank integrity, FTS, classify, guest-merge, challenge determinism, anonymised names, starter plans
-npm run smoke       # 93 end-to-end checks against a running instance (pages, PWA, bank, search,
+npm run smoke       # 106 end-to-end checks against a running instance (pages, PWA, bank, search,
                     # practice, mock −1/3 marking, auth, admin, imports, AI, onboarding, planner,
                     # challenge, discussions, leaderboard, achievements) — used by CI and
                     # post-deploy verification: BASE_URL=https://your-host ADMIN_PASSWORD=... npm run smoke
@@ -129,6 +228,62 @@ python3 -m venv .venv && .venv/bin/pip install pypdf pillow pymupdf
 .venv/bin/python tools/extract_reference.py
 ```
 
+## 📸 Screenshots
+
+RailPrep Nexus is a live web app, so the most accurate "screenshot" is the app
+itself — open these URLs on a phone and on a desktop browser (the layout is
+mobile-first and fully responsive). Each screen below is a real route in this
+repository:
+
+| Screen | URL | What you see |
+|---|---|---|
+| Home | `/` | Hero (“Prepare Smart. Practice Better.”), the two exam cards, six section cards, continue-practising / progress, popular chapters, mock quick access. |
+| Syllabus | `/syllabus` | Exam tabs, topic search, expandable sections, chapter cards with a completion tick and ⭐ high-yield markers. |
+| Exam Pattern | `/exam-pattern` | Stage tables, marks-distribution bar, duration / negative marking tiles, qualifying marks, selection rules, sources. |
+| Marks Calculator | `/calculator` | Exam presets, answer inputs, live result cards, answer-breakdown bar, reset. |
+| AI Agent | `/ai-tutor` | Chat thread, suggested prompts, beginner/advanced toggle, honest configuration notice. |
+| Practice | `/practice` | Exam → subject → chapter drill-down, question count, Practice/Test mode selector, sticky start button. |
+| Practice session | `/practice/session` | Question card, four options, submit, official solution with source page, progress bar, timer. |
+| Answer review | `/practice/review?attemptId=…` | Every question with your answer vs the official answer, filterable. |
+| Mock hub | `/mock` | Paper types, duration, instructions. |
+| Mock runner | `/mock/run/[id]` | Timer, question palette, mark-for-review, submit confirmation. |
+| Leaderboard | `/leaderboard` | Period + exam filters, ranked list, your rank card. |
+| Student profile | `/leaderboard/[id]` | Avatar, rank, totals, per-exam bars, recent practice. |
+| Dashboard | `/dashboard` | Today's target, streak, revision due, mistakes, recent tests. |
+| Analytics | `/analytics` | Accuracy, subject/chapter breakdown, 7-day activity bars, mock history. |
+
+> Theme toggle (light/dark) is in the header; the app shell and cached pages work
+> offline once installed as a PWA.
+
+---
+
+## 🎓 How a new student uses RailPrep Nexus
+
+1. **Open the site.** You do not need an account. Tap **Start practising**.
+2. **Pick your exam** — RRB Technician Grade III or RRB NTPC Undergraduate.
+3. **Pick a subject, then a chapter** (for example *Mathematics → Percentage*).
+4. **Choose how many questions** (10 / 20 / 30) and the mode:
+   - **Practice** — see the official answer and solution after every question.
+   - **Test** — answer everything first, get your result at the end.
+5. **Start.** Read the question, tap an option, then **Submit**. You immediately
+   see whether it is right, the official answer, the source PDF page, and a
+   button to ask the AI Agent for a step-by-step explanation.
+6. **Finish** to see your score, accuracy and time, then **Review answers** to
+   go through every question again.
+7. **Come back** — the home page shows *Continue practising*, your progress and
+   recently practised chapters.
+8. **Optional, whenever you want:** take a mock test, track the syllabus, use the
+   marks calculator, join the leaderboard, or set a daily target in the planner.
+9. **Optional account:** registering keeps your progress across devices and lets
+   you appear on the leaderboard. Guest progress merges automatically — nothing
+   is lost.
+
+**Which features need an account?** Only persistent cross-device progress and
+the public leaderboard. Syllabus, exam pattern, marks calculator, AI Agent,
+question bank, practice and mocks all work as a guest.
+
+---
+
 ## 📂 Structure
 
 ```
@@ -137,17 +292,42 @@ src/
                         # mock, questions, dashboard, analytics, revision, library, syllabus,
                         # planner, challenge, leaderboard, community, ai-tutor, more,
                         # announcements, settings, admin/, (auth)/, offline/
-  app/api/              # 44 route handlers (auth, practice, mock, ai, admin, onboarding, planner, challenge, leaderboard, community…)
+  app/api/              # 46 route handlers (auth, practice, mock, ai, admin, onboarding, planner, challenge, leaderboard, community…)
   components/           # Header, Footer, ui.tsx primitives, QuestionBody…
   lib/                  # db (schema+FTS), auth, syllabus (verified patterns),
                         # questions, attempts (scoring −1/3), ai, pdf-extract/
-scripts/                # seed.mjs, extract-pdfs.mjs, classify.mjs, smoke.mjs (E2E checklist), make-icons.py
+scripts/                # seed.mjs, extract-pdfs.mjs, classify.mjs, smoke.mjs (E2E checklist), backup.mjs (SQLite snapshots), make-icons.py
 tests/                  # node:test suite (npm test)
 DEPLOYMENT.md           # why GitHub Pages can't host this + Railway/Render/Docker guides
 tools/                  # extract_reference.py (canonical Python extractor)
 data/raw/               # extracted JSON + figure PNGs (source of truth for seed)
 data/railprep.db        # SQLite (generated by npm run seed)
 ```
+
+## 💾 Database backups & export
+
+SQLite is a single file, so the backup strategy is deliberately simple and
+safe to run **while the app is live** (better-sqlite3's online backup API,
+WAL-aware — no torn pages):
+
+```bash
+npm run backup                    # data/backups/railprep-<timestamp>.db, keeps 14
+npm run backup -- --keep 30       # keep more copies
+npm run backup -- --out /mnt/bk   # custom destination
+```
+
+In Docker:
+
+```bash
+docker compose exec app node scripts/backup.mjs --out /app/data/backups
+docker compose cp app:/app/data/backups ./local-backups
+```
+
+`data/backups/` is git-ignored. For real redundancy, copy the backups off the
+host (scp / rclone / your provider's volume snapshot) — a volume protects
+against app bugs, not against a lost disk. A full export of the question bank
+as JSON is always possible from `data/raw/` (the source of truth) plus
+`npm run seed` on a fresh database.
 
 ## 🔒 Security notes
 

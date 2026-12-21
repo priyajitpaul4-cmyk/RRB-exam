@@ -90,7 +90,32 @@ async function main() {
     );
     check("poweredByHeader disabled", !r.headers.get("x-powered-by"));
 
-    for (const p of ["/dashboard", "/practice", "/mock", "/questions", "/analytics", "/revision", "/library", "/syllabus", "/settings", "/login", "/register", "/offline"]) {
+    for (const p of [
+      "/dashboard",
+      "/practice",
+      "/mock",
+      "/questions",
+      "/analytics",
+      "/revision",
+      "/library",
+      "/syllabus",
+      "/exam-pattern",
+      "/exam-pattern?exam=RRB_NTPC_UG",
+      "/calculator",
+      "/ai-tutor",
+      "/leaderboard",
+      "/more",
+      "/start",
+      "/challenge",
+      "/planner",
+      "/community",
+      "/announcements",
+      "/onboarding",
+      "/settings",
+      "/login",
+      "/register",
+      "/offline",
+    ]) {
       const x = await req("GET", p);
       if (x.status !== 200) check(`Page ${p}`, false, `got ${x.status}`);
     }
@@ -148,6 +173,8 @@ async function main() {
 
     const s = await req("GET", "/api/search?q=" + encodeURIComponent("compound interest") + "&limit=5");
     check("FTS search returns hits", (s.json?.total || 0) > 0 && s.json?.usingFts === true, `total=${s.json?.total} fts=${s.json?.usingFts}`);
+    const s2 = await req("GET", `/api/search?q=percentage&limit=5`);
+    check("Public search API works", s2.status === 200 && (s2.json?.total || 0) > 0 && s2.json?.questions?.length <= 5, `status ${s2.status} total=${s2.json?.total}`);
     check("Search results hide answers", s.json?.questions?.every((q) => q.answer === undefined) || s.json?.questions?.[0]?.answer == null);
     firstQid = s.json?.questions?.[0]?.id || null;
     check("Search returned a question id", Boolean(firstQid));
@@ -500,6 +527,10 @@ async function main() {
     check("Leaderboard responds with entries + self position", lb.status === 200 && Array.isArray(lb.json?.entries) && "you" in lb.json, JSON.stringify(lb.json).slice(0, 120));
     const ach = await req("GET", "/api/achievements", { jar: jarB });
     check("Achievements respond", ach.status === 200 && Array.isArray(ach.json?.achievements), JSON.stringify(ach.json).slice(0, 120));
+    const ann = await req("GET", "/api/announcements", { jar: jarB });
+    check("Notifications feed served", ann.status === 200 && Array.isArray(ann.json?.announcements), `status ${ann.status}`);
+    const bell = await req("GET", "/");
+    check("Notification bell in header", bell.text.includes("Notifications"), "bell missing");
 
     const prof = await req("PATCH", "/api/profile", { jar: jarB, body: { prepLevel: "intermediate", leaderboardOptOut: true } });
     check("Profile saves beginner fields", prof.status === 200, JSON.stringify(prof.json));
@@ -510,6 +541,56 @@ async function main() {
   }
 
 
+
+  // ── 12. Six essential sections + leaderboard profiles ─────────────────────
+  section("12. Six essential sections & public profiles");
+  {
+    const cal = await req("GET", "/calculator");
+    check("Marks calculator renders", cal.status === 200 && cal.text.includes("Marks Calculator"), `got ${cal.status}`);
+    const pat = await req("GET", "/exam-pattern");
+    check(
+      "Exam pattern page shows verified stages",
+      pat.status === 200 && pat.text.includes("Marks distribution") && pat.text.includes("Selection process"),
+      `got ${pat.status}`
+    );
+    const syl = await req("GET", "/syllabus");
+    check("Syllabus page renders with search + completion", syl.status === 200 && syl.text.includes("Search topics"), `got ${syl.status}`);
+
+    const aiAlias = await req("GET", "/ai-agent");
+    check("AI Agent alias redirects to the AI tutor", [307, 308].includes(aiAlias.status), `got ${aiAlias.status}`);
+
+    // public profile for the registered student from section 6
+    const me = await req("GET", "/api/auth/me", { jar: jarA });
+    const uid = me.json?.user?.id;
+    if (uid) {
+      const prof = await req("GET", `/api/leaderboard/${uid}`, { jar: jarA });
+      check(
+        "Public student profile returns stats without private data",
+        prof.status === 200 && typeof prof.json?.profile?.attempted === "number" && !("email" in (prof.json?.profile || {})),
+        `status ${prof.status} ${JSON.stringify(prof.json?.profile || {}).slice(0, 120)}`
+      );
+      const page = await req("GET", `/leaderboard/${uid}`);
+      check("Student profile page renders", page.status === 200, `got ${page.status}`);
+    } else {
+      check("Public student profile returns stats without private data", false, "no student id");
+    }
+
+    const lbAll = await req("GET", "/api/leaderboard?period=all", { jar: jarA });
+    check("Leaderboard all-time filter works", lbAll.status === 200 && lbAll.json?.period === "all", JSON.stringify(lbAll.json?.period));
+    const lbExam = await req("GET", "/api/leaderboard?period=all&exam=RRB_TECHNICIAN_III", { jar: jarA });
+    check("Leaderboard exam filter works", lbExam.status === 200 && lbExam.json?.exam === "RRB_TECHNICIAN_III", JSON.stringify(lbExam.json?.exam));
+
+    if (practiceAttemptId) {
+      const rev = await req("GET", `/api/practice/review?attemptId=${practiceAttemptId}`, { jar: jarA });
+      check(
+        "Practice review returns questions with official answers",
+        rev.status === 200 && (rev.json?.questions || []).length > 0 && rev.json.questions.every((q) => q.answer != null),
+        `status ${rev.status} ${(rev.json?.questions || []).length} questions`
+      );
+      const revPage = await req("GET", `/practice/review?attemptId=${practiceAttemptId}`);
+      check("Practice review page renders", revPage.status === 200, `got ${revPage.status}`);
+    }
+  }
 
   // ── summary ───────────────────────────────────────────────────────────────
   const failed = results.filter((r) => !r.pass);
