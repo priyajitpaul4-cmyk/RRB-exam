@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getDb } from "@/lib/db";
 import { EXAMS } from "@/lib/syllabus";
+import { examCounts, examCountsAll, reviewPendingCount } from "@/lib/questions";
 import HomePersonal from "@/components/HomePersonal";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +14,16 @@ interface Announcement {
   event_date: string | null;
   pinned: number;
   published_at: string;
+}
+
+function getBankCounts(): { verified: number; records: number; pending: number } {
+  try {
+    const verified = examCounts().reduce((n, c) => n + c.count, 0);
+    const records = examCountsAll().reduce((n, c) => n + c.count, 0);
+    return { verified, records, pending: reviewPendingCount() };
+  } catch {
+    return { verified: 0, records: 0, pending: 0 };
+  }
 }
 
 function getAnnouncements(): Announcement[] {
@@ -48,6 +59,7 @@ const POPULAR_CHAPTERS = [
 
 export default function HomePage() {
   const announcements = getAnnouncements();
+  const bank = getBankCounts();
   const tech = EXAMS.RRB_TECHNICIAN_III;
   const ntpc = EXAMS.RRB_NTPC_UG;
 
@@ -58,7 +70,9 @@ export default function HomePage() {
         <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-sky-500/20 blur-3xl" />
         <div className="absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-sky-400/10 blur-3xl" />
         <div className="relative">
-          <span className="badge bg-sky-500/20 text-sky-300">4,100 official PYQ records · 3,918 verified for practice</span>
+          <span className="badge bg-sky-500/20 text-sky-300">
+            {bank.records.toLocaleString()} official PYQ records · {bank.verified.toLocaleString()} verified for practice
+          </span>
           <h1 className="mt-3 max-w-2xl text-3xl font-black leading-tight sm:text-4xl">
             Prepare Smart. <span className="text-sky-400">Practice Better.</span>
           </h1>
