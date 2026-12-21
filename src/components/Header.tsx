@@ -50,6 +50,7 @@ export default function Header() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [scrolled, setScrolled] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const router = useRouter();
@@ -74,6 +75,14 @@ export default function Header() {
     }
     document.addEventListener("mousedown", onClick);
     return () => document.removeEventListener("mousedown", onClick);
+  }, []);
+
+  // Elevate the header once the page is scrolled so content reads as layered.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const user = me.user;
@@ -103,7 +112,13 @@ export default function Header() {
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-navy-800 dark:bg-navy-950/90">
+    <header
+      className={`sticky top-0 z-40 border-b bg-white/90 backdrop-blur transition-shadow dark:bg-navy-950/90 ${
+        scrolled
+          ? "border-slate-200 shadow-soft dark:border-navy-800"
+          : "border-transparent dark:border-transparent"
+      }`}
+    >
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-4">
         <Link href="/" className="flex flex-none items-center gap-2 font-bold text-navy-800 dark:text-white">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-400 to-navy-600 text-sm font-black text-white">
@@ -116,7 +131,12 @@ export default function Header() {
 
         <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main navigation">
           {PRIMARY.map((n) => (
-            <Link key={n.href} href={n.href} className={linkClass(n.href)}>
+            <Link
+              key={n.href}
+              href={n.href}
+              aria-current={isActive(n.href) ? "page" : undefined}
+              className={linkClass(n.href)}
+            >
               {n.label}
             </Link>
           ))}
@@ -134,13 +154,18 @@ export default function Header() {
               More <span aria-hidden="true">▾</span>
             </button>
             {moreOpen && (
-              <div className="absolute left-0 z-50 mt-2 w-[34rem] max-w-[92vw] overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-xl dark:border-navy-800 dark:bg-navy-900">
+              <div
+                role="menu"
+                aria-label="More sections"
+                className="absolute left-0 z-50 mt-2 w-[34rem] max-w-[92vw] animate-slide-down overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-float dark:border-navy-800 dark:bg-navy-900"
+              >
                 <div className="grid grid-cols-2 gap-1">
                   {MORE.map((m) => (
                     <Link
                       key={m.href}
                       href={m.href}
-                      className="rounded-xl px-3 py-2 transition hover:bg-slate-50 dark:hover:bg-navy-800"
+                      role="menuitem"
+                      className="focusable rounded-xl px-3 py-2 transition hover:bg-slate-50 dark:hover:bg-navy-800"
                     >
                       <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">{m.label}</div>
                       <div className="text-[11px] leading-snug text-slate-400">{m.desc}</div>

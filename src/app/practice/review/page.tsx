@@ -196,7 +196,7 @@ function ReviewInner() {
                     href={`/ai-tutor?questionId=${encodeURIComponent(q.id)}&prompt=${encodeURIComponent("Explain this question step by step and why the official answer is correct.")}`}
                     className="btn-secondary text-xs"
                   >
-                    🧠 Ask AI Tutor
+                    🧠 Ask AI Agent
                   </Link>
                   <Link href={`/questions/${encodeURIComponent(q.id)}`} className="text-xs font-semibold text-sky-600 hover:underline">
                     Details & notes →

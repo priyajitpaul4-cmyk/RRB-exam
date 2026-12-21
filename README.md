@@ -37,7 +37,7 @@ achievements) are all present but never in the way — see
 
 **Method:** full read of every page, API route, library module, script and
 config file; `npx tsc --noEmit`; `npm run build`; `npm test` (40 checks);
-`npm run smoke` (111 end-to-end checks against a running production build);
+`npm run smoke` (112 end-to-end checks against a running production build);
 plus 8 calculator unit tests, plus a manual end-to-end run of register → practice → mock → leaderboard →
 profile. Question data was never modified.
 
@@ -112,8 +112,17 @@ profile. Question data was never modified.
 - **PWA install prompt** (`InstallPrompt.tsx`) with dismissal memory.
 - **Global search** in the header; **HomePersonal** continue-practising /
   progress / recently-practised section on the homepage.
-- **Smoke suite extended** from 93 → 111 checks, plus 10 new unit tests (new pages, calculator, exam
+- **Smoke suite extended** from 93 → 112 checks, plus 10 new unit tests (new pages, calculator, exam
   pattern, syllabus search, AI alias, profiles, leaderboard filters, review).
+- **Visual & UX hardening pass** — a shared design-token layer (navy/sky palette,
+  soft/lift/float shadows, `card`/`card-lg` radii, tight tracking) plus reusable
+  primitives in `globals.css` (`card-hover`, `stat-tile`, `eyebrow`, `btn-*`,
+  `badge`, `track`, `focusable`, `tnum`, `skip-link`). The six essential sections
+  are the primary navigation (desktop header + mobile bottom bar); the hero now
+  carries the exam-selection cards; section pages gained consistent eyebrow
+  labels, sticky exam tabs and a marks-calculator score ring with a "how many
+  correct to reach X" target helper; the AI page shell is server-rendered with
+  the interactive tutor behind a Suspense boundary.
 
 ---
 
@@ -122,8 +131,8 @@ profile. Question data was never modified.
 **Production: <https://railprep-nexus.up.railway.app>** — the full-stack app
 (Docker on Railway with a persistent disk for the SQLite question bank).
 
-**Deployment status (this release):** the production build, the full test suite
-and the 103-check end-to-end smoke run were all verified locally against a
+**Deployment status (this release):** the production build, the 40-check unit
+suite and the 112-check end-to-end smoke run were all verified locally against a
 running `next start` instance. The live Railway URL is **not reachable from the
 build sandbox** (outbound network is allow-listed to package registries and
 GitHub only), so the live redeploy itself must be triggered by pushing this
@@ -220,7 +229,7 @@ npm run build && npm start
 ```bash
 npm test            # node:test suite (40 checks): scoring (−1/3), syllabus integrity, answer-leak guard,
                     # bank integrity, FTS, classify, guest-merge, challenge determinism, anonymised names, starter plans
-npm run smoke       # 111 end-to-end checks against a running instance (pages, PWA, bank, search,
+npm run smoke       # 112 end-to-end checks against a running instance (pages, PWA, bank, search,
                     # practice, mock −1/3 marking, auth, admin, imports, AI, onboarding, planner,
                     # challenge, discussions, leaderboard, achievements) — used by CI and
                     # post-deploy verification: BASE_URL=https://your-host ADMIN_PASSWORD=... npm run smoke

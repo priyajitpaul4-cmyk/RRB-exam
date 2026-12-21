@@ -16,6 +16,36 @@ function fmt(n: number) {
   return Math.round(n * 100) / 100;
 }
 
+/** Score ring: final score as a share of the maximum attainable. */
+function ScoreRing({ score, max }: { score: number; max: number }) {
+  const pct = max > 0 ? Math.max(0, Math.min(100, (score / max) * 100)) : 0;
+  const r = 34;
+  const c = 2 * Math.PI * r;
+  const off = c - (pct / 100) * c;
+  return (
+    <svg width="84" height="84" viewBox="0 0 84 84" className="flex-none" role="img" aria-label={`Score ${fmt(score)}`}>
+      <circle cx="42" cy="42" r={r} fill="none" strokeWidth="8" className="stroke-sky-100 dark:stroke-navy-800" />
+      <circle
+        cx="42"
+        cy="42"
+        r={r}
+        fill="none"
+        strokeWidth="8"
+        strokeLinecap="round"
+        strokeDasharray={c}
+        strokeDashoffset={off}
+        className="stroke-sky-500 transition-all duration-500"
+        transform="rotate(-90 42 42)"
+      />
+      <text x="42" y="47" textAnchor="middle" className="tnum fill-sky-700 text-[15px] font-black dark:fill-sky-300">
+        {Math.round(pct)}%
+      </text>
+    </svg>
+  );
+}
+
+
+
 export default function CalculatorPage() {
   const [exam, setExam] = useState<ExamKey>("RRB_TECHNICIAN_III");
   const [total, setTotal] = useState(100);
@@ -24,6 +54,7 @@ export default function CalculatorPage() {
   const [unattempted, setUnattempted] = useState(100);
   const [marksCorrect, setMarksCorrect] = useState(1);
   const [marksNegative, setMarksNegative] = useState(1 / 3);
+  const [target, setTarget] = useState("");
 
   function applyPreset(key: ExamKey) {
     setExam(key);
@@ -78,12 +109,24 @@ export default function CalculatorPage() {
 
   const hasResult = attempted > 0 && validation.length === 0;
 
+  // "How many correct to reach X marks" — keeps the wrong-answer count fixed.
+  const targetHint = useMemo(() => {
+    const t = Number(target);
+    if (!Number.isFinite(t) || t <= 0 || marksCorrect <= 0) return null;
+    const needed = Math.ceil((t + incorrect * marksNegative) / marksCorrect - 1e-9);
+    const maxCorrect = Math.max(0, total - incorrect);
+    const reachable = needed <= maxCorrect;
+    return { target: t, correct: Math.max(0, needed), incorrect, reachable };
+  }, [target, incorrect, marksNegative, marksCorrect, total]);
+
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
-        <h1 className="text-2xl font-black text-navy-800 dark:text-slate-100">Marks Calculator</h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Enter your answers and see your score instantly. Defaults follow the verified RRB marking scheme (+1 / −1/3) — customise if needed.
+        <p className="eyebrow">Section 03</p>
+        <h1 className="mt-1 text-2xl font-black tracking-tight text-navy-800 dark:text-slate-100">Marks Calculator</h1>
+        <p className="mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
+          Enter your answers and see your score instantly. Defaults follow the verified RRB marking scheme (+1 / −1/3) —
+          customise if needed.
         </p>
       </div>
 
@@ -183,30 +226,38 @@ export default function CalculatorPage() {
               </p>
             ) : (
               <>
-                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  <div className="rounded-xl bg-sky-50 p-3 text-center dark:bg-sky-500/10">
-                    <div className="text-2xl font-black text-sky-700 dark:text-sky-300">{fmt(finalScore)}</div>
-                    <div className="text-[11px] text-slate-500">Final score</div>
+                {/* Score hero */}
+                <div className="mt-4 flex items-center gap-5 rounded-2xl bg-gradient-to-br from-sky-50 to-white p-5 dark:from-sky-500/10 dark:to-surface-dark">
+                  <ScoreRing score={finalScore} max={Math.max(0, total * marksCorrect)} />
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-sky-600 dark:text-sky-400">
+                      Final score
+                    </p>
+                    <p className="tnum mt-1 text-4xl font-black tracking-tight text-navy-800 dark:text-slate-100">
+                      {fmt(finalScore)}
+                    </p>
+                    <p className="tnum mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      {fmt(totalMarks)} earned · −{fmt(negativeMarks)} negative · {attempted}/{total} attempted
+                    </p>
                   </div>
-                  <div className="rounded-xl bg-emerald-50 p-3 text-center dark:bg-emerald-500/10">
-                    <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">{fmt(totalMarks)}</div>
-                    <div className="text-[11px] text-slate-500">Marks earned</div>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <div className="stat-tile">
+                    <div className="tnum text-xl font-black text-emerald-600 dark:text-emerald-400">{fmt(accuracy)}%</div>
+                    <div className="mt-0.5 text-[11px] text-slate-400">Accuracy</div>
                   </div>
-                  <div className="rounded-xl bg-rose-50 p-3 text-center dark:bg-rose-500/10">
-                    <div className="text-2xl font-black text-rose-600 dark:text-rose-400">−{fmt(negativeMarks)}</div>
-                    <div className="text-[11px] text-slate-500">Negative marks</div>
+                  <div className="stat-tile">
+                    <div className="tnum text-xl font-black text-navy-700 dark:text-sky-300">{fmt(attemptPct)}%</div>
+                    <div className="mt-0.5 text-[11px] text-slate-400">Attempt %</div>
                   </div>
-                  <div className="rounded-xl bg-slate-50 p-3 text-center dark:bg-navy-900">
-                    <div className="text-xl font-black text-navy-700 dark:text-sky-300">{fmt(accuracy)}%</div>
-                    <div className="text-[11px] text-slate-500">Accuracy</div>
+                  <div className="stat-tile">
+                    <div className="tnum text-xl font-black text-navy-700 dark:text-sky-300">{fmt(correctPct)}%</div>
+                    <div className="mt-0.5 text-[11px] text-slate-400">Correct %</div>
                   </div>
-                  <div className="rounded-xl bg-slate-50 p-3 text-center dark:bg-navy-900">
-                    <div className="text-xl font-black text-navy-700 dark:text-sky-300">{fmt(attemptPct)}%</div>
-                    <div className="text-[11px] text-slate-500">Attempt %</div>
-                  </div>
-                  <div className="rounded-xl bg-slate-50 p-3 text-center dark:bg-navy-900">
-                    <div className="text-xl font-black text-navy-700 dark:text-sky-300">{attempted}/{total}</div>
-                    <div className="text-[11px] text-slate-500">Attempted</div>
+                  <div className="stat-tile">
+                    <div className="tnum text-xl font-black text-rose-600 dark:text-rose-400">{fmt(incorrectPct)}%</div>
+                    <div className="mt-0.5 text-[11px] text-slate-400">Incorrect %</div>
                   </div>
                 </div>
 
@@ -235,7 +286,28 @@ export default function CalculatorPage() {
           </div>
 
           <div className="card p-5">
-            <h3 className="font-bold text-slate-800 dark:text-slate-100">What this means</h3>
+            <label className="label" htmlFor="target-marks">Target helper — how many correct to reach a score?</label>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                id="target-marks"
+                type="number"
+                min={0}
+                step={0.5}
+                className="input !w-36"
+                placeholder="e.g. 80"
+                value={target}
+                onChange={(e) => setTarget(e.target.value)}
+              />
+              <span className="text-sm text-slate-500 dark:text-slate-400">
+                {targetHint
+                  ? targetHint.reachable
+                    ? `You need at least ${targetHint.correct} correct (with ${targetHint.incorrect} wrong) to reach ${fmt(targetHint.target)} marks.`
+                    : `${fmt(targetHint.target)} marks is not reachable with ${total - incorrect} available correct slots — lower the target or reduce wrong answers.`
+                  : "Enter a target score and we will tell you the minimum correct answers."}
+              </span>
+            </div>
+
+            <h3 className="mt-5 font-bold text-slate-800 dark:text-slate-100">What this means</h3>
             <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-slate-500 dark:text-slate-400">
               <li>With −1/3 marking, guessing randomly between 4 options loses marks on average — skip what you don&apos;t know.</li>
               <li>Accuracy matters more than attempts: 70 correct + 10 wrong beats 80 correct + 40 wrong.</li>

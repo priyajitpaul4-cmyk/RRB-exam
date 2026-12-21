@@ -86,7 +86,7 @@ export default function DashboardPage() {
       <SectionHeading
         title={`Welcome, ${firstName} 👋`}
         sub={examLabel ? `Preparing for RRB ${examLabel}` : "Your preparation at a glance"}
-        right={<Link href="/ai-tutor" className="btn-secondary text-xs">🧠 Ask the AI Tutor →</Link>}
+        right={<Link href="/ai-tutor" className="btn-secondary text-xs">🧠 Ask the AI Agent →</Link>}
       />
 
       {/* Chips row */}

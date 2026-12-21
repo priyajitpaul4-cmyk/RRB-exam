@@ -47,7 +47,7 @@ export default function QuestionBody({
           const st = optionState?.(l);
           const selected = value === l;
           const base =
-            "flex w-full items-start gap-3 rounded-xl border px-3.5 py-2.5 text-left transition";
+            "flex min-h-[52px] w-full items-start gap-3 rounded-xl border px-3.5 py-2.5 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500";
           const skin =
             st === "correct"
               ? "border-emerald-400 bg-emerald-50 dark:border-emerald-500/50 dark:bg-emerald-500/10"
@@ -61,11 +61,15 @@ export default function QuestionBody({
             <Tag
               key={l}
               type={onChange ? "button" : undefined}
+              aria-pressed={onChange ? selected : undefined}
+              aria-label={`Option ${l}`}
               onClick={onChange ? () => onChange(l) : undefined}
-              className={`${base} ${skin} ${st === "muted" ? "opacity-50" : ""}`}
+              className={`${base} ${skin} ${st === "muted" ? "opacity-50" : ""} ${
+                selected ? "ring-2 ring-sky-400/50" : ""
+              }`}
             >
               <span
-                className={`flex h-6 w-6 flex-none select-none items-center justify-center rounded-full text-xs font-bold ${
+                className={`flex h-7 w-7 flex-none select-none items-center justify-center rounded-full text-sm font-bold ${
                   st === "correct"
                     ? "bg-emerald-500 text-white"
                     : st === "wrong"

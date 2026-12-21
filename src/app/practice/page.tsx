@@ -134,9 +134,11 @@ function PracticeWizard() {
   return (
     <div className="mx-auto max-w-3xl space-y-5 pb-36 sm:pb-6">
       <div>
-        <h1 className="text-2xl font-black text-navy-800 dark:text-slate-100">Start Practice</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Real previous-year questions — pick your path and go. Instant answer with the official solution after every question.
+        <p className="eyebrow">Section 05</p>
+        <h1 className="mt-1 text-2xl font-black tracking-tight text-navy-800 dark:text-slate-100">Chapter-wise Practice</h1>
+        <p className="mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
+          Real previous-year questions — pick your path and go. Instant answer with the official solution after every
+          question.
         </p>
       </div>
 
@@ -310,7 +312,7 @@ function PracticeWizard() {
       {error && (
         <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">{error}</p>
       )}
-      <div className="fixed inset-x-0 bottom-16 z-30 border-t border-slate-200 bg-white/95 p-3 backdrop-blur sm:static sm:inset-auto sm:z-auto sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none dark:border-navy-800 dark:bg-navy-950/95 sm:dark:bg-transparent">
+      <div className="fixed inset-x-3 bottom-24 z-30 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-float backdrop-blur sm:static sm:inset-auto sm:z-auto sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none dark:border-navy-800 dark:bg-navy-950/95 sm:dark:bg-transparent">
         <div className="mx-auto flex max-w-3xl items-center gap-3 sm:max-w-none">
           <div className="flex flex-col">
             <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Questions</span>

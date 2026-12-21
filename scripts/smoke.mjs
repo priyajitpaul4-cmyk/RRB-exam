@@ -578,6 +578,9 @@ async function main() {
     const aiAlias = await req("GET", "/ai-agent");
     check("AI Agent alias redirects to the AI tutor", [307, 308].includes(aiAlias.status), `got ${aiAlias.status}`);
 
+    const aiPage = await req("GET", "/ai-tutor");
+    check("AI Agent page renders its heading", aiPage.status === 200 && aiPage.text.includes("AI Agent"), `got ${aiPage.status}`);
+
     // public profile for the registered student from section 6
     const me = await req("GET", "/api/auth/me", { jar: jarA });
     const uid = me.json?.user?.id;

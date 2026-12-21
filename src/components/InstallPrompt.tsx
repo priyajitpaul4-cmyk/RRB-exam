@@ -71,7 +71,7 @@ export default function InstallPrompt() {
 
   return (
     <div
-      className="fixed inset-x-4 bottom-20 z-50 mx-auto max-w-sm rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl animate-fade-up dark:border-navy-700 dark:bg-navy-900 lg:bottom-6"
+      className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-sm rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl animate-fade-up dark:border-navy-700 dark:bg-navy-900 lg:bottom-6"
       role="dialog"
       aria-label="Install RailPrep Nexus"
     >
