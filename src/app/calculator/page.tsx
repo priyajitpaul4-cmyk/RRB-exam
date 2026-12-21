@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { computeMarks } from "@/lib/calculator";
 
 type ExamKey = "RRB_TECHNICIAN_III" | "RRB_NTPC_UG_CBT1" | "RRB_NTPC_UG_CBT2" | "custom";
 
@@ -42,27 +43,38 @@ export default function CalculatorPage() {
     setUnattempted(total);
   }
 
-  const attempted = correct + incorrect;
-  const derivedUnattempted = Math.max(0, total - attempted);
-  const effectiveUnattempted = unattempted !== derivedUnattempted ? unattempted : derivedUnattempted;
-  const totalMarks = correct * marksCorrect;
-  const negativeMarks = incorrect * marksNegative;
-  const finalScore = totalMarks - negativeMarks;
-  const accuracy = attempted > 0 ? (correct / attempted) * 100 : 0;
-  const attemptPct = total > 0 ? (attempted / total) * 100 : 0;
-  const correctPct = total > 0 ? (correct / total) * 100 : 0;
-  const incorrectPct = total > 0 ? (incorrect / total) * 100 : 0;
-  const unattemptedPct = total > 0 ? (derivedUnattempted / total) * 100 : 0;
+  // Keep the four counts mutually consistent: editing any one of
+  // total / unattempted re-derives the other from correct + incorrect.
+  function changeTotal(v: number) {
+    const t = Math.max(0, Math.round(v) || 0);
+    setTotal(t);
+    setUnattempted(Math.max(0, t - correct - incorrect));
+  }
+  function changeUnattempted(v: number) {
+    const u = Math.max(0, Math.round(v) || 0);
+    setUnattempted(u);
+    setTotal(correct + incorrect + u);
+  }
+  function changeCorrect(v: number) {
+    const c = Math.max(0, Math.round(v) || 0);
+    setCorrect(c);
+    setUnattempted(Math.max(0, total - c - incorrect));
+  }
+  function changeIncorrect(v: number) {
+    const i = Math.max(0, Math.round(v) || 0);
+    setIncorrect(i);
+    setUnattempted(Math.max(0, total - correct - i));
+  }
 
-  const validation = useMemo(() => {
-    const msgs: string[] = [];
-    if (total <= 0) msgs.push("Total questions must be greater than 0.");
-    if (correct < 0 || incorrect < 0) msgs.push("Correct and incorrect answers cannot be negative.");
-    if (attempted > total) msgs.push(`Correct + Incorrect (${attempted}) cannot exceed Total questions (${total}).`);
-    if (marksCorrect <= 0) msgs.push("Marks for each correct answer must be greater than 0.");
-    if (marksNegative < 0) msgs.push("Negative marks cannot be negative.");
-    return msgs;
-  }, [total, correct, incorrect, attempted, marksCorrect, marksNegative]);
+  const calc = useMemo(
+    () => computeMarks({ total, correct, incorrect, unattempted, marksCorrect, marksNegative }),
+    [total, correct, incorrect, unattempted, marksCorrect, marksNegative]
+  );
+  const validation = calc.errors;
+  const attempted = calc.attempted;
+  const derivedUnattempted = calc.unattempted;
+  const effectiveUnattempted = derivedUnattempted;
+  const { totalMarks, negativeMarks, finalScore, accuracy, attemptPct, correctPct, incorrectPct, unattemptedPct } = calc;
 
   const hasResult = attempted > 0 && validation.length === 0;
 
@@ -121,20 +133,20 @@ export default function CalculatorPage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="label" htmlFor="total">Total questions</label>
-              <input id="total" type="number" min={1} max={500} className="input" value={total} onChange={(e) => setTotal(Number(e.target.value))} />
+              <input id="total" type="number" min={1} max={500} className="input" value={total} onChange={(e) => changeTotal(Number(e.target.value))} />
             </div>
             <div>
               <label className="label" htmlFor="unattempted">Unattempted</label>
-              <input id="unattempted" type="number" min={0} max={500} className="input" value={effectiveUnattempted} onChange={(e) => setUnattempted(Number(e.target.value))} />
-              <p className="mt-1 text-[11px] text-slate-400">Auto = Total − Correct − Incorrect</p>
+              <input id="unattempted" type="number" min={0} max={500} className="input" value={effectiveUnattempted} onChange={(e) => changeUnattempted(Number(e.target.value))} />
+              <p className="mt-1 text-[11px] text-slate-400">Editing this adjusts the total</p>
             </div>
             <div>
               <label className="label" htmlFor="correct">Correct answers</label>
-              <input id="correct" type="number" min={0} max={500} className="input" value={correct} onChange={(e) => setCorrect(Number(e.target.value))} />
+              <input id="correct" type="number" min={0} max={500} className="input" value={correct} onChange={(e) => changeCorrect(Number(e.target.value))} />
             </div>
             <div>
               <label className="label" htmlFor="incorrect">Incorrect answers</label>
-              <input id="incorrect" type="number" min={0} max={500} className="input" value={incorrect} onChange={(e) => setIncorrect(Number(e.target.value))} />
+              <input id="incorrect" type="number" min={0} max={500} className="input" value={incorrect} onChange={(e) => changeIncorrect(Number(e.target.value))} />
             </div>
             <div>
               <label className="label" htmlFor="marksCorrect">Marks per correct</label>

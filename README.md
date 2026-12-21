@@ -36,9 +36,9 @@ achievements) are all present but never in the way — see
 ## 🔍 Audit summary
 
 **Method:** full read of every page, API route, library module, script and
-config file; `npx tsc --noEmit`; `npm run build`; `npm test` (30 checks);
+config file; `npx tsc --noEmit`; `npm run build`; `npm test` (38 checks);
 `npm run smoke` (106 end-to-end checks against a running production build);
-plus a manual end-to-end run of register → practice → mock → leaderboard →
+plus 8 calculator unit tests, plus a manual end-to-end run of register → practice → mock → leaderboard →
 profile. Question data was never modified.
 
 **Preserved (verified working, unchanged)**
@@ -88,7 +88,7 @@ profile. Question data was never modified.
 - **PWA install prompt** (`InstallPrompt.tsx`) with dismissal memory.
 - **Global search** in the header; **HomePersonal** continue-practising /
   progress / recently-practised section on the homepage.
-- **Smoke suite extended** from 93 → 106 checks (new pages, calculator, exam
+- **Smoke suite extended** from 93 → 106 checks, plus 8 new calculator unit tests (new pages, calculator, exam
   pattern, syllabus search, AI alias, profiles, leaderboard filters, review).
 
 ---
@@ -194,7 +194,7 @@ npm run build && npm start
 ### Tests
 
 ```bash
-npm test            # node:test suite (30 checks): scoring (−1/3), syllabus integrity, answer-leak guard,
+npm test            # node:test suite (38 checks): scoring (−1/3), syllabus integrity, answer-leak guard,
                     # bank integrity, FTS, classify, guest-merge, challenge determinism, anonymised names, starter plans
 npm run smoke       # 106 end-to-end checks against a running instance (pages, PWA, bank, search,
                     # practice, mock −1/3 marking, auth, admin, imports, AI, onboarding, planner,
