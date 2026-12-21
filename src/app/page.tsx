@@ -58,7 +58,7 @@ export default function HomePage() {
         <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-sky-500/20 blur-3xl" />
         <div className="absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-sky-400/10 blur-3xl" />
         <div className="relative">
-          <span className="badge bg-sky-500/20 text-sky-300">4,100 real previous-year questions · Official answer keys</span>
+          <span className="badge bg-sky-500/20 text-sky-300">4,100 official PYQ records · 3,918 verified for practice</span>
           <h1 className="mt-3 max-w-2xl text-3xl font-black leading-tight sm:text-4xl">
             Prepare Smart. <span className="text-sky-400">Practice Better.</span>
           </h1>

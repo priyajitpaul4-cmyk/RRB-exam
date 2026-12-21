@@ -31,7 +31,7 @@ const PRIMARY = [
 
 const MORE: { href: string; label: string; desc: string }[] = [
   { href: "/mock", label: "Mock Tests", desc: "Full 90-minute official-pattern CBT papers" },
-  { href: "/questions", label: "Question Bank", desc: "All 4,100 PYQs with search & filters" },
+  { href: "/questions", label: "Question Bank", desc: "3,918 verified PYQs with search & filters" },
   { href: "/dashboard", label: "Dashboard", desc: "Today's goal, streak & recent tests" },
   { href: "/analytics", label: "Analytics", desc: "Accuracy & weak chapters, explained simply" },
   { href: "/planner", label: "Study Planner", desc: "Daily targets & checklist" },

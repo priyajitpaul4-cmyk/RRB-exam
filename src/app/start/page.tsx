@@ -19,7 +19,7 @@ const PATH = [
 ];
 
 const FEATURES = [
-  { emoji: "📚", name: "Question Bank", desc: "4,100+ real previous-year questions with source PDF page numbers — never fabricated.", href: "/questions" },
+  { emoji: "📚", name: "Question Bank", desc: "4,100 official PYQ records with source PDF page numbers — 3,918 verified and served in practice.", href: "/questions" },
   { emoji: "⏱️", name: "Mock Tests", desc: "Full-length, subject-wise, chapter-wise and custom papers with the real −1/3 marking.", href: "/mock" },
   { emoji: "🧠", name: "AI Tutor", desc: "Explanations, formulas and shortcuts — in beginner or advanced mode.", href: "/ai-tutor" },
   { emoji: "🔁", name: "Smart Revision", desc: "Spaced repetition: wrong questions return after 1, 3, 7, 14 and 30 days until they stick.", href: "/revision" },
@@ -41,7 +41,7 @@ const FAQ = [
   },
   {
     q: "Are the questions real previous-year questions?",
-    a: "Yes. All 4,100 questions are extracted from two official RRB answer keys (Technician Grade III CEN 02/2025 and NTPC UG CEN 07/2025), each with its source PDF and page number. Nothing is invented; doubtful items are flagged for human review by admins.",
+    a: "Yes. 4,100 records are extracted from two official RRB answer keys (Technician Grade III CEN 02/2025 and NTPC UG CEN 07/2025), each with its source PDF and page number. 3,918 are verified and served in practice; the remaining 182 are held in the admin review queue (129 have no extractable question text) and never shown to students. Nothing is invented.",
   },
   {
     q: "What is negative marking and how does it affect me?",

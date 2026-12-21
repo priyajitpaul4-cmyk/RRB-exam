@@ -202,7 +202,7 @@ function PracticeWizard() {
                 </span>
               </span>
               <span className="mt-2 block text-[11px] text-slate-400">
-                {e.count.toLocaleString()} previous-year questions in bank
+                {e.count.toLocaleString()} verified PYQs ready to practise
               </span>
             </button>
           ))}

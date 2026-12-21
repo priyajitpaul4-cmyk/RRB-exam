@@ -17,6 +17,7 @@ type Profile = {
   correct: number;
   accuracy: number;
   timeSec: number;
+  totalScore: number;
   bestScore: number;
 };
 
@@ -109,7 +110,7 @@ export default function LeaderboardProfilePage() {
           </div>
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
           <div className="rounded-xl bg-slate-50 p-3 text-center dark:bg-navy-900">
             <div className="text-xl font-black text-navy-700 dark:text-sky-300">{p.attempted}</div>
             <div className="text-[11px] text-slate-400">Questions attempted</div>
@@ -121,6 +122,10 @@ export default function LeaderboardProfilePage() {
           <div className="rounded-xl bg-slate-50 p-3 text-center dark:bg-navy-900">
             <div className="text-xl font-black text-navy-700 dark:text-sky-300">{p.sets}</div>
             <div className="text-[11px] text-slate-400">Sets completed</div>
+          </div>
+          <div className="rounded-xl bg-slate-50 p-3 text-center dark:bg-navy-900">
+            <div className="text-xl font-black text-navy-700 dark:text-sky-300">{p.totalScore}</div>
+            <div className="text-[11px] text-slate-400">Total score</div>
           </div>
           <div className="rounded-xl bg-slate-50 p-3 text-center dark:bg-navy-900">
             <div className="text-xl font-black text-navy-700 dark:text-sky-300">{hours > 0 ? `${hours}h ${mins}m` : `${mins}m`}</div>

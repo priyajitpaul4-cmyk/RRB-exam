@@ -67,13 +67,13 @@ export async function POST(req: Request) {
       const sess = db
         .prepare(
           `SELECT session_index, test_date, test_time FROM questions
-           WHERE exam_code=? AND session_index=? AND published=1 GROUP BY session_index`
+           WHERE exam_code=? AND session_index=? AND published=1 AND needs_review=0 GROUP BY session_index`
         )
         .get(examCode, body.sessionIndex) as { session_index: number; test_date: string; test_time: string } | undefined;
       if (!sess) return err("Paper not found.");
       rows = db
         .prepare(
-          `SELECT * FROM questions WHERE exam_code=? AND session_index=? AND published=1 ORDER BY q_no`
+          `SELECT * FROM questions WHERE exam_code=? AND session_index=? AND published=1 AND needs_review=0 ORDER BY q_no`
         )
         .all(examCode, body.sessionIndex) as QuestionRow[];
       count = rows.length;

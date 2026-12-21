@@ -29,7 +29,7 @@ export function challengeIds(examCode: string, date: string = todayUTC()): strin
   const rnd = mulberry32(parseInt(seedHex.slice(0, 8), 16));
   const ids = (
     getDb()
-      .prepare("SELECT id FROM questions WHERE published = 1 AND exam_code = ? ORDER BY id")
+      .prepare("SELECT id FROM questions WHERE published = 1 AND needs_review = 0 AND exam_code = ? ORDER BY id")
       .all(examCode) as { id: string }[]
   ).map((r) => r.id);
   if (ids.length <= CHALLENGE_SIZE) return ids;

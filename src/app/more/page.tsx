@@ -10,7 +10,7 @@ const GROUPS: { title: string; items: { emoji: string; name: string; desc: strin
   {
     title: "Study",
     items: [
-      { emoji: "🎯", name: "Practice PYQs", desc: "Exam → subject → topic drill-down through 4,100+ official questions", href: "/practice" },
+      { emoji: "🎯", name: "Practice PYQs", desc: "Exam → subject → topic drill-down through 3,918 verified official questions", href: "/practice" },
       { emoji: "🎓", name: "Syllabus", desc: "Complete chapter-wise syllabus with topic search and completion tracking for both exams", href: "/syllabus" },
       { emoji: "📋", name: "Exam Pattern & Marks", desc: "Stages, subjects, questions, marks, duration, negative marking and selection process", href: "/exam-pattern" },
       { emoji: "🧮", name: "Marks Calculator", desc: "Enter correct / wrong / unattempted and see your score, accuracy and attempt rate instantly", href: "/calculator" },

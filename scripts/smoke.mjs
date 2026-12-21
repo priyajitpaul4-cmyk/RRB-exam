@@ -162,14 +162,24 @@ async function main() {
     const meta = await req("GET", "/api/meta");
     const tech = meta.json?.exams?.find((e) => e.code === "RRB_TECHNICIAN_III");
     const ntpc = meta.json?.exams?.find((e) => e.code === "RRB_NTPC_UG");
-    check("Technician bank = 900", tech?.count === 900, `got ${tech?.count}`);
-    check("NTPC UG bank = 3,200", ntpc?.count === 3200, `got ${ntpc?.count}`);
-    check("Total bank = 4,100", meta.json?.totalQuestions === 4100, `got ${meta.json?.totalQuestions}`);
+    // Practice-ready = published AND verified. Records held for admin review
+    // (needs_review=1) stay in the bank but are never served to students.
+    check("Technician practice-ready = 853", tech?.count === 853, `got ${tech?.count}`);
+    check("NTPC UG practice-ready = 3,065", ntpc?.count === 3065, `got ${ntpc?.count}`);
+    check("Total practice-ready = 3,918", meta.json?.totalQuestions === 3918, `got ${meta.json?.totalQuestions}`);
+    check("Total extracted records = 4,100", meta.json?.totalRecords === 4100, `got ${meta.json?.totalRecords}`);
+    check("Review queue = 182 held records", meta.json?.reviewPending === 182, `got ${meta.json?.reviewPending}`);
+    check("Per-exam record counts preserved", tech?.totalRecords === 900 && ntpc?.totalRecords === 3200, `tech=${tech?.totalRecords} ntpc=${ntpc?.totalRecords}`);
 
     const t = await req("GET", "/api/questions?examCode=RRB_TECHNICIAN_III&limit=1");
     const n = await req("GET", "/api/questions?examCode=RRB_NTPC_UG&limit=1");
-    check("Technician filter (questions API)", t.json?.total === 900, `got ${t.json?.total}`);
-    check("NTPC UG filter (questions API)", n.json?.total === 3200, `got ${n.json?.total}`);
+    check("Technician filter (questions API)", t.json?.total === 853, `got ${t.json?.total}`);
+    check("NTPC UG filter (questions API)", n.json?.total === 3065, `got ${n.json?.total}`);
+    check(
+      "Student lists never include unverified records",
+      (t.json?.questions || []).concat(n.json?.questions || []).every((q) => !q.needsReview),
+      "needsReview item leaked"
+    );
 
     const s = await req("GET", "/api/search?q=" + encodeURIComponent("compound interest") + "&limit=5");
     check("FTS search returns hits", (s.json?.total || 0) > 0 && s.json?.usingFts === true, `total=${s.json?.total} fts=${s.json?.usingFts}`);
@@ -194,6 +204,11 @@ async function main() {
     const p = await req("POST", "/api/practice", { jar: jarA, body: { mode: "exam", examCode: "RRB_TECHNICIAN_III", count: 5 } });
     check("Practice session starts", p.status === 200 && p.json?.attemptId > 0, `status ${p.status}`);
     check("Practice questions served WITHOUT answers", p.json?.questions?.every((q) => q.answer == null));
+    check(
+      "Every served question is complete (stem + 4 options)",
+      p.json?.questions?.every((q) => q.text && String(q.text).trim() && Object.keys(q.options || {}).length === 4),
+      "incomplete question served to a student"
+    );
     practiceAttemptId = p.json?.attemptId;
 
     const ids = p.json.questions.map((q) => q.id);
@@ -444,7 +459,11 @@ async function main() {
       console.log("  (cleanup note:", e.message, ")");
     }
     const after = await req("GET", "/api/meta");
-    check("Bank restored to exactly 4,100 after cleanup", after.json?.totalQuestions === 4100, `got ${after.json?.totalQuestions}`);
+    check(
+      "Bank restored to exactly 4,100 records after cleanup",
+      after.json?.totalRecords === 4100 && after.json?.reviewPending === 182,
+      `records=${after.json?.totalRecords} pending=${after.json?.reviewPending}`
+    );
   }
 
   // ── 9. AI Tutor (honest state without key) ────────────────────────────────

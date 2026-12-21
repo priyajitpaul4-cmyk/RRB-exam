@@ -36,8 +36,8 @@ achievements) are all present but never in the way — see
 ## 🔍 Audit summary
 
 **Method:** full read of every page, API route, library module, script and
-config file; `npx tsc --noEmit`; `npm run build`; `npm test` (38 checks);
-`npm run smoke` (106 end-to-end checks against a running production build);
+config file; `npx tsc --noEmit`; `npm run build`; `npm test` (40 checks);
+`npm run smoke` (111 end-to-end checks against a running production build);
 plus 8 calculator unit tests, plus a manual end-to-end run of register → practice → mock → leaderboard →
 profile. Question data was never modified.
 
@@ -68,6 +68,30 @@ profile. Question data was never modified.
 - **No feature, route, page or question record was removed.** Nothing that a
   student or admin could click was deleted.
 
+**Database & security changes**
+- No schema migration was required — the existing `questions.needs_review` flag
+  (already present) is now actually enforced on the read path: student-facing
+  practice, search, question lists, chapter/topic/year/session metadata, mocks,
+  PYQ-paper simulations, revision and daily challenges all filter
+  `published = 1 AND needs_review = 0`.
+- `/api/meta` now reports both `totalQuestions` (practice-ready) and
+  `totalRecords` (all extracted), plus `reviewPending`, so the held set is
+  visible rather than hidden.
+- Admin console and review queue are unchanged and still see every record.
+- Added `scripts/backup.mjs` / `npm run backup` for online SQLite snapshots.
+
+**Question-bank integrity audit (new `scripts/audit-bank.mjs`)**
+- 4,100 records, all with an official answer, 4 options, section and chapter; all
+  sourced from the official answer keys (`official_key_green`).
+- **No double-imports:** 0 duplicate exam + shift + section + qNo slots.
+- **17 duplicate-text groups (234 records)** — these are authentic repeats of the
+  same question across RRB shifts/papers, not extraction duplicates, so they are
+  preserved.
+- **182 records flagged `needs_review`** (129 with no extractable stem, 53 with
+  image-only options). These are now held out of student practice/search/mocks
+  until an admin clears them — previously they were served, including blank
+  questions.
+
 **Added / improved**
 - **Six-section information architecture** — homepage hero + exam cards + six
   section cards + popular chapters + mock quick access; header exposes all six
@@ -88,7 +112,7 @@ profile. Question data was never modified.
 - **PWA install prompt** (`InstallPrompt.tsx`) with dismissal memory.
 - **Global search** in the header; **HomePersonal** continue-practising /
   progress / recently-practised section on the homepage.
-- **Smoke suite extended** from 93 → 106 checks, plus 8 new calculator unit tests (new pages, calculator, exam
+- **Smoke suite extended** from 93 → 111 checks, plus 10 new unit tests (new pages, calculator, exam
   pattern, syllabus search, AI alias, profiles, leaderboard filters, review).
 
 ---
@@ -194,9 +218,9 @@ npm run build && npm start
 ### Tests
 
 ```bash
-npm test            # node:test suite (38 checks): scoring (−1/3), syllabus integrity, answer-leak guard,
+npm test            # node:test suite (40 checks): scoring (−1/3), syllabus integrity, answer-leak guard,
                     # bank integrity, FTS, classify, guest-merge, challenge determinism, anonymised names, starter plans
-npm run smoke       # 106 end-to-end checks against a running instance (pages, PWA, bank, search,
+npm run smoke       # 111 end-to-end checks against a running instance (pages, PWA, bank, search,
                     # practice, mock −1/3 marking, auth, admin, imports, AI, onboarding, planner,
                     # challenge, discussions, leaderboard, achievements) — used by CI and
                     # post-deploy verification: BASE_URL=https://your-host ADMIN_PASSWORD=... npm run smoke
@@ -209,7 +233,20 @@ The bank is extracted **only** from two official answer-key PDFs:
 - `RRB_Technician_III_Answer_Key_English.pdf` (143 pages, 9 shifts)
 - `RRB_NTPC_UG_CBT01_Answer_Key_English.pdf` (514 pages, 32 shifts)
 
-**Nothing is fabricated.** Every question keeps its original wording, options, the **official answer (green highlight + ✓ tick cross-check)**, the source PDF name and the **page number**. 182 questions are flagged `needs_review` for human verification — visible in the admin queue. AI-generated content (if ever added) is always distinguished from authentic PYQs; an official answer is never silently replaced.
+**Nothing is fabricated.** Every question keeps its original wording, options, the **official answer (green highlight + ✓ tick cross-check)**, the source PDF name and the **page number**.
+
+**Verified vs held for review.** Of the 4,100 extracted records, **3,918 are
+verified and served in practice**; **182 are flagged `needs_review`** and held
+back from student-facing practice, search, mocks and challenges until an admin
+clears them in the review queue. The audit found why: 129 records have no
+extractable question text (75 with no stem at all, 54 whose stem is a figure the
+extractor could not read) and 53 have image-only options that cannot be
+text-verified. Held records stay in the database and in the admin console — they
+are never shown to students as if they were complete, authentic questions.
+Re-verify at any time with `node scripts/audit-bank.mjs` (read-only integrity
+report: duplicates, completeness, review flags). AI-generated content (if ever
+added) is always distinguished from authentic PYQs; an official answer is never
+silently replaced.
 
 Re-extraction:
 
@@ -296,7 +333,7 @@ src/
   components/           # Header, Footer, ui.tsx primitives, QuestionBody…
   lib/                  # db (schema+FTS), auth, syllabus (verified patterns),
                         # questions, attempts (scoring −1/3), ai, pdf-extract/
-scripts/                # seed.mjs, extract-pdfs.mjs, classify.mjs, smoke.mjs (E2E checklist), backup.mjs (SQLite snapshots), make-icons.py
+scripts/                # seed.mjs, extract-pdfs.mjs, classify.mjs, smoke.mjs (E2E checklist), backup.mjs (SQLite snapshots), audit-bank.mjs (integrity report), make-icons.py
 tests/                  # node:test suite (npm test)
 DEPLOYMENT.md           # why GitHub Pages can't host this + Railway/Render/Docker guides
 tools/                  # extract_reference.py (canonical Python extractor)

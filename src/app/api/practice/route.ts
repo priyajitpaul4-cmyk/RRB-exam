@@ -111,7 +111,7 @@ export async function POST(req: Request) {
     if (ids) {
       if (!ids.length) return err("Nothing to practice here yet — this list is empty.");
       const rows = db
-        .prepare(`SELECT * FROM questions WHERE published=1 AND id IN (${ids.map(() => "?").join(",")})`)
+        .prepare(`SELECT * FROM questions WHERE published=1 AND needs_review=0 AND id IN (${ids.map(() => "?").join(",")})`)
         .all(...ids) as never;
       questions = rows;
     } else if (body.search) {

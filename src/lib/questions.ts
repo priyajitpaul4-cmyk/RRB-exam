@@ -115,7 +115,11 @@ export type QuestionFilters = {
 function buildWhere(f: QuestionFilters): { sql: string; params: Record<string, unknown> } {
   const clauses: string[] = [];
   const params: Record<string, unknown> = {};
-  if (f.publishedOnly !== false) clauses.push("published = 1");
+  // Student-facing queries only ever serve verified records: an unverified
+  // extraction (needs_review=1) may have an incomplete stem or an uncertain key,
+  // so it stays in the bank and the admin review queue but never in practice.
+  if (f.needsReview) clauses.push("published = 1", "needs_review = 1");
+  else if (f.publishedOnly !== false) clauses.push("published = 1", "needs_review = 0");
   if (f.examCode) {
     clauses.push("exam_code = @examCode");
     params.examCode = f.examCode;
@@ -152,7 +156,6 @@ function buildWhere(f: QuestionFilters): { sql: string; params: Record<string, u
     clauses.push("session_index = @sessionIndex");
     params.sessionIndex = f.sessionIndex;
   }
-  if (f.needsReview) clauses.push("needs_review = 1");
   if (f.ids && f.ids.length) {
     clauses.push(`id IN (${f.ids.map((_, i) => `@id${i}`).join(",")})`);
     f.ids.forEach((v, i) => (params[`id${i}`] = v));
@@ -246,7 +249,7 @@ export function searchQuestions(
 
 export function listChapters(examCode?: string): { section: string; chapter: string; count: number }[] {
   const db = getDb();
-  const where = examCode ? "WHERE published=1 AND exam_code=@exam" : "WHERE published=1";
+  const where = examCode ? "WHERE published=1 AND needs_review=0 AND exam_code=@exam" : "WHERE published=1 AND needs_review=0";
   return db
     .prepare(
       `SELECT section, chapter, COUNT(*) count FROM questions ${where}
@@ -260,7 +263,7 @@ export function listTopics(examCode: string, chapter: string): { topic: string; 
   return db
     .prepare(
       `SELECT topic, COUNT(*) count FROM questions
-       WHERE published=1 AND exam_code=? AND chapter=? GROUP BY topic ORDER BY count DESC`
+       WHERE published=1 AND needs_review=0 AND exam_code=? AND chapter=? GROUP BY topic ORDER BY count DESC`
     )
     .all(examCode, chapter) as { topic: string; count: number }[];
 }
@@ -270,7 +273,7 @@ export function listYears(examCode: string): { year: string; dates: number; coun
   return db
     .prepare(
       `SELECT substr(test_date,7) year, COUNT(DISTINCT test_date) dates, COUNT(*) count
-       FROM questions WHERE published=1 AND exam_code=? GROUP BY year ORDER BY year`
+       FROM questions WHERE published=1 AND needs_review=0 AND exam_code=? GROUP BY year ORDER BY year`
     )
     .all(examCode) as { year: string; dates: number; count: number }[];
 }
@@ -285,14 +288,26 @@ export function listSessions(examCode: string): {
   return db
     .prepare(
       `SELECT session_index, test_date, test_time, COUNT(*) count
-       FROM questions WHERE published=1 AND exam_code=?
+       FROM questions WHERE published=1 AND needs_review=0 AND exam_code=?
        GROUP BY session_index ORDER BY test_date, test_time`
     )
     .all(examCode) as never;
 }
 
-/** Distinct exam list with counts, for cards and filters. */
+/** Distinct exam list with counts of practice-ready (verified) questions. */
 export function examCounts(): { exam_code: string; exam_name: string; count: number }[] {
+  const db = getDb();
+  return db
+    .prepare(
+      `SELECT exam_code, exam_name, COUNT(*) count FROM questions
+       WHERE published=1 AND needs_review=0
+       GROUP BY exam_code ORDER BY exam_name`
+    )
+    .all() as { exam_code: string; exam_name: string; count: number }[];
+}
+
+/** Counts of every extracted record, including items held for admin review. */
+export function examCountsAll(): { exam_code: string; exam_name: string; count: number }[] {
   const db = getDb();
   return db
     .prepare(
@@ -300,4 +315,10 @@ export function examCounts(): { exam_code: string; exam_name: string; count: num
        GROUP BY exam_code ORDER BY exam_name`
     )
     .all() as { exam_code: string; exam_name: string; count: number }[];
+}
+
+/** Number of extracted records still flagged for human review. */
+export function reviewPendingCount(): number {
+  const db = getDb();
+  return (db.prepare("SELECT COUNT(*) c FROM questions WHERE needs_review=1").get() as { c: number }).c;
 }

@@ -37,10 +37,18 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
                 COALESCE(SUM(attempted),0) attempted,
                 COALESCE(SUM(correct),0) correct,
                 COALESCE(SUM(duration_sec),0) time_sec,
+                COALESCE(SUM(score),0) total_score,
                 COALESCE(MAX(score),0) best_score
          FROM attempts WHERE user_id=? AND status='completed'`
       )
-      .get(userId) as { sets: number; attempted: number; correct: number; time_sec: number; best_score: number };
+      .get(userId) as {
+      sets: number;
+      attempted: number;
+      correct: number;
+      time_sec: number;
+      total_score: number;
+      best_score: number;
+    };
 
     const byExam = db
       .prepare(
@@ -92,6 +100,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
         correct: totals.correct,
         accuracy: totals.attempted ? Math.round((totals.correct / totals.attempted) * 1000) / 10 : 0,
         timeSec: totals.time_sec,
+        totalScore: Math.round(totals.total_score * 100) / 100,
         bestScore: Math.round(totals.best_score * 100) / 100,
       },
       byExam: byExam.map((e) => ({
