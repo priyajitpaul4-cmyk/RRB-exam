@@ -48,7 +48,7 @@ export default function AnnouncementsPage() {
       )}
 
       {rows.map((a) => (
-        <article key={a.id} className={`card p-5 ${a.pinned ? "border-sky-300" : ""}`}>
+        <article key={a.id} id={`ann-${a.id}`} className={`card p-5 ${a.pinned ? "border-sky-300" : ""}`}>
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="badge bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">
               {a.kind.replace("_", " ")}

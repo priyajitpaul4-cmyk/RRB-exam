@@ -22,3 +22,6 @@ npm-debug.log*
 __pycache__/
 *.pyc
 /.venv/
+
+# typescript build info
+*.tsbuildinfo

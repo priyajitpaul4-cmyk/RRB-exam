@@ -31,15 +31,34 @@ type Reveal = {
   page: number | null;
 };
 
+type Summary = {
+  attemptId: number;
+  total: number;
+  attempted: number;
+  correct: number;
+  incorrect: number;
+  unattempted: number;
+  score: number;
+  accuracy: number;
+  durationSec?: number;
+};
+
 export default function PracticeSessionPage() {
   const router = useRouter();
-  const [state, setState] = useState<{ attemptId: number; questions: Q[]; startedAt: number } | null>(null);
+  const [state, setState] = useState<{
+    attemptId: number;
+    questions: Q[];
+    startedAt: number;
+    practiceMode: "practice" | "test";
+  } | null>(null);
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [reveal, setReveal] = useState<Reveal | null>(null);
+  const [recorded, setRecorded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const [summary, setSummary] = useState<Record<string, number> | null>(null);
+  const [summary, setSummary] = useState<Summary | null>(null);
+  const [retrying, setRetrying] = useState(false);
   const qStartedAt = useRef(Date.now());
   const [elapsed, setElapsed] = useState(0);
 
@@ -52,7 +71,7 @@ export default function PracticeSessionPage() {
     try {
       const s = JSON.parse(raw);
       if (!s.attemptId || !s.questions?.length) throw new Error();
-      setState(s);
+      setState({ ...s, practiceMode: s.practiceMode === "test" ? "test" : "practice" });
     } catch {
       router.replace("/practice");
     }
@@ -64,6 +83,7 @@ export default function PracticeSessionPage() {
   }, [state]);
 
   const q = state?.questions[idx];
+  const isTest = state?.practiceMode === "test";
 
   async function submitAnswer() {
     if (!state || !q || !selected || busy) return;
@@ -81,8 +101,14 @@ export default function PracticeSessionPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to record answer");
-      setReveal(data);
-      setToast(data.correct ? "✅ Correct!" : data.answer ? `Incorrect — correct answer: ${data.answer}` : "Recorded");
+      if (isTest) {
+        // Test mode: no instant feedback — the result is revealed at the end.
+        setRecorded(true);
+        setToast("Answer recorded");
+      } else {
+        setReveal(data);
+        setToast(data.correct ? "✅ Correct!" : data.answer ? `Incorrect — correct answer: ${data.answer}` : "Recorded");
+      }
     } catch (e: any) {
       setToast(e.message);
     } finally {
@@ -106,13 +132,42 @@ export default function PracticeSessionPage() {
     setIdx((i) => i + 1);
     setSelected(null);
     setReveal(null);
+    setRecorded(false);
     qStartedAt.current = Date.now();
   }
 
   function skip() {
     setSelected(null);
     setReveal(null);
+    setRecorded(false);
     void next();
+  }
+
+  async function retryWrong() {
+    if (!state || retrying) return;
+    setRetrying(true);
+    try {
+      const res = await fetch("/api/practice", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "mistakes", count: 20 }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not start a retry session");
+      sessionStorage.setItem(
+        "rn_practice",
+        JSON.stringify({
+          attemptId: data.attemptId,
+          questions: data.questions,
+          startedAt: Date.now(),
+          practiceMode: state.practiceMode,
+        })
+      );
+      router.push("/practice/session");
+    } catch (e: any) {
+      setToast(e.message);
+      setRetrying(false);
+    }
   }
 
   const optionState = (letter: string): OptionState => {
@@ -133,11 +188,19 @@ export default function PracticeSessionPage() {
 
   if (summary) {
     const acc = summary.attempted ? Math.round((summary.correct / summary.attempted) * 100) : 0;
+    const mins = summary.durationSec ? Math.floor(summary.durationSec / 60) : Math.floor(elapsed / 60);
+    const secs = summary.durationSec ? summary.durationSec % 60 : elapsed % 60;
     return (
-      <div className="mx-auto max-w-lg animate-fade-up text-center">
-        <div className="card p-8">
-          <div className="text-5xl">🎉</div>
-          <h1 className="mt-3 text-xl font-bold text-navy-800 dark:text-slate-100">Session complete!</h1>
+      <div className="mx-auto max-w-lg animate-fade-up">
+        <div className="card p-8 text-center">
+          <div className="text-5xl">{isTest ? "📝" : "🎉"}</div>
+          <h1 className="mt-3 text-xl font-bold text-navy-800 dark:text-slate-100">
+            {isTest ? "Test submitted!" : "Session complete!"}
+          </h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            {isTest ? "Here is your result. Review every question below." : "Nice work — here is your summary."}
+          </p>
+
           <div className="mt-6 grid grid-cols-3 gap-3 text-center">
             <div className="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-500/10">
               <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">{summary.correct}</div>
@@ -149,20 +212,46 @@ export default function PracticeSessionPage() {
             </div>
             <div className="rounded-xl bg-slate-100 p-3 dark:bg-navy-800">
               <div className="text-2xl font-black text-slate-600 dark:text-slate-300">{summary.unattempted}</div>
-              <div className="text-xs text-slate-500">Skipped</div>
+              <div className="text-xs text-slate-500">Unattempted</div>
             </div>
           </div>
-          <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
-            Score <b className="text-navy-700 dark:text-sky-300">{summary.score}</b> · Accuracy{" "}
-            <b className="text-navy-700 dark:text-sky-300">{acc}%</b> · {summary.total} questions
+
+          <div className="mt-4 grid grid-cols-3 gap-3 text-center text-sm">
+            <div className="rounded-xl bg-sky-50 p-3 dark:bg-sky-500/10">
+              <div className="text-lg font-black text-sky-700 dark:text-sky-300">{summary.score}</div>
+              <div className="text-[11px] text-slate-500">Score</div>
+            </div>
+            <div className="rounded-xl bg-slate-50 p-3 dark:bg-navy-900">
+              <div className="text-lg font-black text-navy-700 dark:text-sky-300">{acc}%</div>
+              <div className="text-[11px] text-slate-500">Accuracy</div>
+            </div>
+            <div className="rounded-xl bg-slate-50 p-3 dark:bg-navy-900">
+              <div className="text-lg font-black text-navy-700 dark:text-sky-300">
+                {String(mins).padStart(2, "0")}:{String(secs).padStart(2, "0")}
+              </div>
+              <div className="text-[11px] text-slate-500">Time taken</div>
+            </div>
+          </div>
+
+          <p className="mt-4 text-xs text-slate-400">
+            Attempted {summary.attempted} of {summary.total} questions · Marking +1 / −1/3
           </p>
-          <div className="mt-6 flex justify-center gap-3">
-            <button onClick={() => router.push("/practice")} className="btn-primary">
+
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            <Link href={`/practice/review?attemptId=${summary.attemptId}`} className="btn-primary">
+              Review answers →
+            </Link>
+            {summary.incorrect + summary.unattempted > 0 && (
+              <button onClick={retryWrong} disabled={retrying} className="btn-secondary">
+                {retrying ? "Preparing…" : `↺ Retry ${summary.incorrect + summary.unattempted} wrong / skipped`}
+              </button>
+            )}
+            <button onClick={() => router.push("/practice")} className="btn-secondary">
               New session
             </button>
-            <button onClick={() => router.push("/analytics")} className="btn-secondary">
-              View analytics
-            </button>
+            <Link href="/analytics" className="btn-secondary">
+              Analytics
+            </Link>
           </div>
         </div>
       </div>
@@ -173,7 +262,7 @@ export default function PracticeSessionPage() {
     <div className="mx-auto max-w-3xl">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-          <Badge kind="neutral">Practice</Badge>
+          <Badge kind={isTest ? "warn" : "neutral"}>{isTest ? "Test Mode" : "Practice"}</Badge>
           <span>
             Q {idx + 1} / {state.questions.length}
           </span>
@@ -190,9 +279,15 @@ export default function PracticeSessionPage() {
       <div className="mb-4 h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-navy-800">
         <div
           className="h-full rounded-full bg-sky-500 transition-all"
-          style={{ width: `${((idx + (reveal ? 1 : 0)) / state.questions.length) * 100}%` }}
+          style={{ width: `${((idx + (reveal || recorded ? 1 : 0)) / state.questions.length) * 100}%` }}
         />
       </div>
+
+      {isTest && (
+        <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">
+          ⏳ <b>Test Mode:</b> answers are not shown during the test. Your result and solutions appear after you finish.
+        </p>
+      )}
 
       {q && (
         <div className="card p-5 sm:p-6">
@@ -210,7 +305,7 @@ export default function PracticeSessionPage() {
             options={q.options}
             figures={q.figures}
             value={selected}
-            onChange={reveal ? undefined : setSelected}
+            onChange={reveal || recorded ? undefined : setSelected}
             optionState={optionState}
           />
 
@@ -253,10 +348,17 @@ export default function PracticeSessionPage() {
                 {idx + 1 >= state.questions.length ? "Finish session →" : "Next question →"}
               </button>
             </div>
+          ) : recorded ? (
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 p-4 dark:bg-navy-900">
+              <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">✅ Answer recorded</p>
+              <button onClick={next} className="btn-primary">
+                {idx + 1 >= state.questions.length ? "Finish test →" : "Next question →"}
+              </button>
+            </div>
           ) : (
             <div className="mt-5 flex gap-2">
               <button onClick={submitAnswer} disabled={!selected || busy} className="btn-primary flex-1">
-                {busy ? "Checking…" : "Submit & view solution →"}
+                {busy ? "Saving…" : isTest ? "Submit answer →" : "Submit & view solution →"}
               </button>
               <button onClick={skip} className="btn-secondary">
                 Skip

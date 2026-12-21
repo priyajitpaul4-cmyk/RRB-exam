@@ -40,6 +40,7 @@ function PracticeWizard() {
   const [chapter, setChapter] = useState("");
   const [topic, setTopic] = useState("");
   const [count, setCount] = useState(20);
+  const [practiceMode, setPracticeMode] = useState<"practice" | "test">("practice");
   const [topics, setTopics] = useState<{ topic: string; count: number }[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -114,7 +115,12 @@ function PracticeWizard() {
       if (!res.ok) throw new Error(data.error || "Could not start session");
       sessionStorage.setItem(
         "rn_practice",
-        JSON.stringify({ attemptId: data.attemptId, questions: data.questions, startedAt: Date.now() })
+        JSON.stringify({
+          attemptId: data.attemptId,
+          questions: data.questions,
+          startedAt: Date.now(),
+          practiceMode,
+        })
       );
       router.push("/practice/session");
     } catch (e: unknown) {
@@ -196,7 +202,7 @@ function PracticeWizard() {
                 </span>
               </span>
               <span className="mt-2 block text-[11px] text-slate-400">
-                {e.count.toLocaleString()} previous-year questions in bank
+                {e.count.toLocaleString()} verified PYQs ready to practise
               </span>
             </button>
           ))}
@@ -324,8 +330,31 @@ function PracticeWizard() {
               ))}
             </div>
           </div>
+          <div className="flex flex-col">
+            <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Mode</span>
+            <div className="flex gap-1" role="radiogroup" aria-label="Practice mode">
+              <button
+                role="radio"
+                aria-checked={practiceMode === "practice"}
+                onClick={() => setPracticeMode("practice")}
+                title="See the official answer after every question"
+                className={`h-8 rounded-lg px-2.5 text-xs font-bold transition ${practiceMode === "practice" ? "bg-navy-800 text-white dark:bg-sky-500" : "bg-slate-100 text-slate-500 dark:bg-navy-800"}`}
+              >
+                Practice
+              </button>
+              <button
+                role="radio"
+                aria-checked={practiceMode === "test"}
+                onClick={() => setPracticeMode("test")}
+                title="Answer all questions first, see the result at the end"
+                className={`h-8 rounded-lg px-2.5 text-xs font-bold transition ${practiceMode === "test" ? "bg-navy-800 text-white dark:bg-sky-500" : "bg-slate-100 text-slate-500 dark:bg-navy-800"}`}
+              >
+                Test
+              </button>
+            </div>
+          </div>
           <button onClick={start} disabled={!exam || busy} className="btn-primary flex-1 py-3.5 text-base">
-            {busy ? <Spinner /> : `Start Practice${questionCount ? ` · ${Math.min(count, questionCount)} Qs` : ""} →`}
+            {busy ? <Spinner /> : `Start ${practiceMode === "test" ? "Test" : "Practice"}${questionCount ? ` · ${Math.min(count, questionCount)} Qs` : ""} →`}
           </button>
         </div>
       </div>
@@ -349,6 +378,7 @@ function AdvancedModes() {
   const [difficulty, setDifficulty] = useState("");
   const [year, setYear] = useState("");
   const [count, setCount] = useState(20);
+  const [practiceMode, setPracticeMode] = useState<"practice" | "test">("practice");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -411,7 +441,12 @@ function AdvancedModes() {
       if (!res.ok) throw new Error(data.error || "Could not start session");
       sessionStorage.setItem(
         "rn_practice",
-        JSON.stringify({ attemptId: data.attemptId, questions: data.questions, startedAt: Date.now() })
+        JSON.stringify({
+          attemptId: data.attemptId,
+          questions: data.questions,
+          startedAt: Date.now(),
+          practiceMode,
+        })
       );
       router.push("/practice/session");
     } catch (e: unknown) {

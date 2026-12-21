@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import NotificationsMenu from "@/components/NotificationsMenu";
 
 interface Me {
   user?: {
@@ -16,25 +17,27 @@ interface Me {
   };
 }
 
-// Primary navigation: the PYQ practice path only. Everything else is optional
-// and lives behind the "More" menu so beginners are never overwhelmed.
+// Six essential sections — always visible in the header (desktop) so beginners
+// can find them without hunting through a menu.
 const PRIMARY = [
   { href: "/", label: "Home" },
-  { href: "/practice", label: "Start Practice" },
+  { href: "/syllabus", label: "Syllabus" },
+  { href: "/exam-pattern", label: "Exam Pattern" },
+  { href: "/calculator", label: "Calculator" },
+  { href: "/practice", label: "Practice" },
+  { href: "/ai-tutor", label: "AI Agent" },
+  { href: "/leaderboard", label: "Leaderboard" },
 ];
 
 const MORE: { href: string; label: string; desc: string }[] = [
   { href: "/mock", label: "Mock Tests", desc: "Full 90-minute official-pattern CBT papers" },
-  { href: "/syllabus", label: "Exams & Syllabus", desc: "Pattern, marking scheme & chapter-wise syllabus" },
-  { href: "/ai-tutor", label: "AI Tutor", desc: "Step-by-step explanations of any question" },
-  { href: "/questions", label: "Question Bank", desc: "All 4,100 PYQs with search & filters" },
+  { href: "/questions", label: "Question Bank", desc: "3,918 verified PYQs with search & filters" },
   { href: "/dashboard", label: "Dashboard", desc: "Today's goal, streak & recent tests" },
   { href: "/analytics", label: "Analytics", desc: "Accuracy & weak chapters, explained simply" },
   { href: "/planner", label: "Study Planner", desc: "Daily targets & checklist" },
   { href: "/revision", label: "Smart Revision", desc: "Spaced repetition & Mistake Book" },
   { href: "/library", label: "My Library", desc: "Bookmarks & notes" },
   { href: "/challenge", label: "Daily Challenge", desc: "Today's 10 questions — same for everyone" },
-  { href: "/leaderboard", label: "Leaderboard", desc: "Optional, anonymous weekly rankings" },
   { href: "/community", label: "Discussions", desc: "Ask doubts — moderated community" },
   { href: "/start", label: "Beginner's Guide", desc: "The simple path from zero to exam-ready" },
   { href: "/announcements", label: "Notifications", desc: "Exam news & updates" },
@@ -45,6 +48,8 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const moreRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const router = useRouter();
@@ -60,6 +65,7 @@ export default function Header() {
     setOpen(false);
     setMenu(false);
     setMoreOpen(false);
+    setSearchOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -79,9 +85,18 @@ export default function Header() {
     router.refresh();
   }
 
+  function doSearch(e: React.FormEvent) {
+    e.preventDefault();
+    const q = query.trim();
+    if (!q) return;
+    router.push(`/questions?search=${encodeURIComponent(q)}`);
+    setSearchOpen(false);
+    setQuery("");
+  }
+
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const linkClass = (href: string) =>
-    `rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+    `rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition whitespace-nowrap ${
       isActive(href)
         ? "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"
         : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-navy-900"
@@ -89,8 +104,8 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-navy-800 dark:bg-navy-950/90">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4">
-        <Link href="/" className="flex items-center gap-2 font-bold text-navy-800 dark:text-white">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-4">
+        <Link href="/" className="flex flex-none items-center gap-2 font-bold text-navy-800 dark:text-white">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-400 to-navy-600 text-sm font-black text-white">
             RP
           </span>
@@ -99,7 +114,7 @@ export default function Header() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
+        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main navigation">
           {PRIMARY.map((n) => (
             <Link key={n.href} href={n.href} className={linkClass(n.href)}>
               {n.label}
@@ -108,7 +123,7 @@ export default function Header() {
           <div className="relative" ref={moreRef}>
             <button
               onClick={() => setMoreOpen((v) => !v)}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+              className={`rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition ${
                 MORE.some((m) => pathname.startsWith(m.href))
                   ? "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"
                   : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-navy-900"
@@ -119,7 +134,7 @@ export default function Header() {
               More <span aria-hidden="true">▾</span>
             </button>
             {moreOpen && (
-              <div className="absolute left-0 z-50 mt-2 w-[34rem] overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-xl dark:border-navy-800 dark:bg-navy-900">
+              <div className="absolute left-0 z-50 mt-2 w-[34rem] max-w-[92vw] overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-xl dark:border-navy-800 dark:bg-navy-900">
                 <div className="grid grid-cols-2 gap-1">
                   {MORE.map((m) => (
                     <Link
@@ -145,7 +160,17 @@ export default function Header() {
           </div>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
+          <NotificationsMenu />
+          <button
+            onClick={() => setSearchOpen((v) => !v)}
+            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-navy-900"
+            aria-label="Search questions"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" />
+            </svg>
+          </button>
           <ThemeToggle />
           {user ? (
             <div className="relative">
@@ -190,7 +215,7 @@ export default function Header() {
               )}
             </div>
           ) : (
-            <Link href="/login" className="btn-secondary hidden sm:inline-flex">
+            <Link href="/login" className="btn-secondary hidden !px-3 !py-1.5 text-xs sm:inline-flex">
               Log in
             </Link>
           )}
@@ -206,44 +231,40 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Mobile slide-down menu — secondary sections only */}
+      {/* Global search bar */}
+      {searchOpen && (
+        <div className="border-t border-slate-200 bg-white px-4 py-3 dark:border-navy-800 dark:bg-navy-950">
+          <form onSubmit={doSearch} className="mx-auto flex max-w-2xl gap-2" role="search">
+            <input
+              autoFocus
+              className="input flex-1"
+              placeholder="Search subjects, chapters, topics or questions…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label="Search"
+            />
+            <button type="submit" className="btn-primary flex-none">Search</button>
+          </form>
+          <p className="mx-auto mt-2 max-w-2xl text-[11px] text-slate-400">
+            Tip: try “Percentage”, “Series”, “Physics” or any question keyword.
+          </p>
+        </div>
+      )}
+
+      {/* Mobile menu */}
       {open && (
         <nav
           className="max-h-[75vh] overflow-y-auto border-t border-slate-200 bg-white px-4 py-3 dark:border-navy-800 dark:bg-navy-950 lg:hidden"
-          aria-label="More sections"
+          aria-label="Main sections"
         >
-          <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Practise more</p>
-          {[
-            { href: "/mock", label: "Mock Tests" },
-            { href: "/syllabus", label: "Exams & Syllabus" },
-            { href: "/questions", label: "Question Bank" },
-            { href: "/ai-tutor", label: "AI Tutor" },
-            { href: "/challenge", label: "Daily Challenge" },
-          ].map((n) => (
+          <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Six essential sections</p>
+          {PRIMARY.map((n) => (
             <Link key={n.href} href={n.href} className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300">
               {n.label}
             </Link>
           ))}
-          <p className="mt-2 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Track your prep</p>
-          {[
-            { href: "/dashboard", label: "Dashboard" },
-            { href: "/analytics", label: "Analytics" },
-            { href: "/planner", label: "Study Planner" },
-            { href: "/revision", label: "Smart Revision" },
-            { href: "/library", label: "My Library (bookmarks)" },
-            { href: "/leaderboard", label: "Leaderboard" },
-            { href: "/community", label: "Discussions" },
-          ].map((n) => (
-            <Link key={n.href} href={n.href} className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300">
-              {n.label}
-            </Link>
-          ))}
-          <p className="mt-2 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Help &amp; account</p>
-          {[
-            { href: "/start", label: "Beginner's Guide" },
-            { href: "/announcements", label: "Notifications" },
-            { href: "/settings", label: "Settings" },
-          ].map((n) => (
+          <p className="mt-2 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">More tools</p>
+          {MORE.map((n) => (
             <Link key={n.href} href={n.href} className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300">
               {n.label}
             </Link>

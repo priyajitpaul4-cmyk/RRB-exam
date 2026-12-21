@@ -26,7 +26,7 @@ homepage. That is why visitors see the documentation page.
 **Even with a perfect static build, GitHub Pages could not run this app.**
 RailPrep Nexus is a *server* application:
 
-- 37 Next.js API route handlers (auth, practice, mock, analytics, admin…)
+- 46 Next.js API route handlers (auth, practice, mock, analytics, admin…)
 - `better-sqlite3` database (4,100-question bank, users, attempts, sessions)
 - DB-backed session cookies, password hashing, admin guards
 - PDF upload/extract endpoints, AI proxy with a server-side API key
@@ -55,7 +55,7 @@ explicitly out of scope.
 existing `better-sqlite3` code intact requires a host with a **persistent
 disk**, so the data migration risk is *zero*: the exact same database file
 simply lives on a volume. Vercel would require migrating every query to a
-remote database (Turso/Postgres) — a large, riskier refactor of 37 routes.
+remote database (Turso/Postgres) — a large, riskier refactor of 46 routes.
 
 | Host | Persistent disk | Effort | Notes |
 |---|---|---|---|
@@ -107,7 +107,7 @@ Data persists in the `railprep-data` volume across `docker compose up --build`.
 
 Not recommended for this codebase: SQLite files do not persist on Vercel. It
 requires migrating `data/railprep.db` to Turso (libSQL) or Postgres and
-converting all synchronous `better-sqlite3` calls across 37 route handlers to
+converting all synchronous `better-sqlite3` calls across 46 route handlers to
 async. If that trade-off is wanted, treat it as a separate project.
 
 ---
@@ -128,6 +128,24 @@ async. If that trade-off is wanted, treat it as a separate project.
 from the Docker build context.
 
 ---
+
+## 4b. Database backups & export
+
+The SQLite file lives on the persistent volume at `/app/data/railprep.db`.
+Back it up without stopping the app:
+
+```bash
+# inside the container (writes to the persistent volume)
+docker compose exec app node scripts/backup.mjs --out /app/data/backups
+
+# copy it off the host
+docker compose cp app:/app/data/backups ./local-backups
+```
+
+`npm run backup` uses better-sqlite3's online backup API (safe during traffic),
+writes `railprep-<timestamp>.db`, and keeps the newest 14 copies by default
+(`--keep N` to change, `--out DIR` to relocate). `data/backups/` is git-ignored.
+For off-host redundancy use `scp`/`rclone` or your provider's volume snapshots.
 
 ## 5. ⚠️ Security: the old default admin password is compromised
 
@@ -169,6 +187,10 @@ bank + official syllabus, rate limiting, per-user daily cap). The API key is
 - Set `NEXT_PUBLIC_SITE_URL` to the final HTTPS origin so manifest/metadata
   resolve correctly; then the app is installable on Android (Chrome →
   *Add to Home screen* / install prompt).
+- The in-app **install prompt** (`src/components/InstallPrompt.tsx`) listens for
+  `beforeinstallprompt`, appears once after a few seconds, can be dismissed
+  (remembered in `localStorage`), and hides itself when the app is already
+  running standalone.
 - The service worker never caches `/api/*`, so answers and auth always stay
   fresh.
 
@@ -240,6 +262,12 @@ Run these against the production URL:
 | 15 | PDF upload | `/admin/upload` (admin only) |
 | 16 | Extraction | upload an answer-key PDF → review queue |
 | 17 | AI Tutor | chat responds (with `AI_API_KEY`) or honest 503 |
+| 17b | AI Agent | `/ai-agent` (alias) and `/ai-tutor` load; chat honest without a key |
+| 17c | Marks calculator | `/calculator` → enter answers → score, accuracy, breakdown |
+| 17d | Exam pattern | `/exam-pattern` → stages, marks, negative marking, sources |
+| 17e | Syllabus | `/syllabus` → search topics, expand chapters, mark completed |
+| 17f | Practice Test Mode | start a test-mode set → no peek → result + `/practice/review` |
 | 18 | PWA install | Chrome Android → install prompt appears |
 | 19 | Mobile nav | hamburger menu works at 360px width |
-| 20 | Console | no critical errors in DevTools |
+| 20 | Leaderboard | `/leaderboard` period + exam filters; tap a name → public profile |
+| 21 | Console | no critical errors in DevTools |

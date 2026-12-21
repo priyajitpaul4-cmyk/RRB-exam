@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getDb } from "../src/lib/db.ts";
-import { toView } from "../src/lib/questions.ts";
+import { toView, queryQuestions, examCounts, examCountsAll, reviewPendingCount } from "../src/lib/questions.ts";
 
 const db = getDb();
 
@@ -95,4 +95,31 @@ test("FTS search finds known content", () => {
     .prepare(`SELECT id FROM questions WHERE id IN (SELECT qid FROM question_fts_idx WHERE question_fts_idx MATCH 'percent') LIMIT 3`)
     .all();
   assert.ok(ids.length > 0, "FTS hits must resolve to real question rows");
+});
+
+test("student-facing queries exclude records held for review", () => {
+  const pending = db.prepare(`SELECT COUNT(*) c FROM questions WHERE needs_review=1`).get().c;
+  assert.ok(pending > 0, "fixture expects some records to be held for review");
+
+  const { total, rows } = queryQuestions({ publishedOnly: true }, { limit: 500 });
+  const all = db.prepare(`SELECT COUNT(*) c FROM questions WHERE published=1`).get().c;
+  assert.equal(total, all - pending, "practice-ready count must exclude held records");
+  assert.ok(rows.every((r) => r.needs_review === 0), "no held record may be served");
+
+  // Every served question must be renderable: a stem and four options.
+  assert.ok(rows.every((r) => String(r.text || "").trim().length > 0), "blank stem served");
+  assert.ok(rows.every((r) => JSON.parse(r.options || "{}") && Object.keys(JSON.parse(r.options)).length === 4));
+
+  // Explicit review filter still reaches the held queue (admin tooling).
+  const held = queryQuestions({ needsReview: true }, { limit: 500 });
+  assert.equal(held.total, pending);
+  assert.ok(held.rows.every((r) => r.needs_review === 1));
+});
+
+test("meta counts distinguish practice-ready from total records", () => {
+  const verified = examCounts().reduce((n, c) => n + c.count, 0);
+  const all = examCountsAll().reduce((n, c) => n + c.count, 0);
+  assert.equal(all, 4100);
+  assert.equal(verified, 4100 - reviewPendingCount());
+  assert.ok(verified < all);
 });

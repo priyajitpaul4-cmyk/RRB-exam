@@ -15,7 +15,7 @@ export async function GET() {
       .prepare(
         `SELECT q.*, rq.box, rq.due_at, rq.correct_streak FROM revision_queue rq
          JOIN questions q ON q.id=rq.question_id
-         WHERE rq.user_id=? AND rq.due_at <= datetime('now') AND q.published=1
+         WHERE rq.user_id=? AND rq.due_at <= datetime('now') AND q.published=1 AND q.needs_review=0
          ORDER BY rq.due_at LIMIT 50`
       )
       .all(user.id) as (QuestionRow & { box: number; due_at: string })[];

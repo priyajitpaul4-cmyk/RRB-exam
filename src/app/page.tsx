@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getDb } from "@/lib/db";
 import { EXAMS } from "@/lib/syllabus";
+import { examCounts, examCountsAll, reviewPendingCount } from "@/lib/questions";
+import HomePersonal from "@/components/HomePersonal";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +14,16 @@ interface Announcement {
   event_date: string | null;
   pinned: number;
   published_at: string;
+}
+
+function getBankCounts(): { verified: number; records: number; pending: number } {
+  try {
+    const verified = examCounts().reduce((n, c) => n + c.count, 0);
+    const records = examCountsAll().reduce((n, c) => n + c.count, 0);
+    return { verified, records, pending: reviewPendingCount() };
+  } catch {
+    return { verified: 0, records: 0, pending: 0 };
+  }
 }
 
 function getAnnouncements(): Announcement[] {
@@ -27,51 +39,57 @@ function getAnnouncements(): Announcement[] {
   }
 }
 
-const STEPS = [
-  { n: "1", label: "Select examination" },
-  { n: "2", label: "Select subject" },
-  { n: "3", label: "Select topic" },
-  { n: "4", label: "Start practice" },
-  { n: "5", label: "View solution" },
+const SIX_SECTIONS = [
+  { href: "/syllabus", icon: "📖", title: "Syllabus", desc: "Subject & chapter-wise syllabus for both exams" },
+  { href: "/exam-pattern", icon: "📋", title: "Exam Pattern", desc: "Stages, marks, duration & negative marking" },
+  { href: "/calculator", icon: "🧮", title: "Marks Calculator", desc: "Calculate your score, accuracy & attempts" },
+  { href: "/ai-tutor", icon: "🧠", title: "AI Agent", desc: "Ask doubts, get step-by-step explanations" },
+  { href: "/practice", icon: "✍️", title: "Chapter-wise Practice", desc: "Real PYQs — exam → subject → chapter" },
+  { href: "/leaderboard", icon: "🏆", title: "Leaderboard", desc: "See top students & your rank" },
+];
+
+const POPULAR_CHAPTERS = [
+  { name: "Percentage", exam: "RRB_TECHNICIAN_III" },
+  { name: "Profit, Loss & Discount", exam: "RRB_TECHNICIAN_III" },
+  { name: "Time, Speed & Distance", exam: "RRB_NTPC_UG" },
+  { name: "Series", exam: "RRB_TECHNICIAN_III" },
+  { name: "Coding–Decoding", exam: "RRB_NTPC_UG" },
+  { name: "Physics", exam: "RRB_TECHNICIAN_III" },
 ];
 
 export default function HomePage() {
   const announcements = getAnnouncements();
+  const bank = getBankCounts();
   const tech = EXAMS.RRB_TECHNICIAN_III;
   const ntpc = EXAMS.RRB_NTPC_UG;
 
   return (
     <div className="space-y-10 sm:space-y-12">
-      {/* Hero — one decision: pick your exam */}
+      {/* Hero */}
       <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950 px-5 py-10 text-white sm:px-8 sm:py-12">
         <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-sky-500/20 blur-3xl" />
         <div className="absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-sky-400/10 blur-3xl" />
         <div className="relative">
-          <span className="badge bg-sky-500/20 text-sky-300">4,100 real previous-year questions · Official answer keys</span>
+          <span className="badge bg-sky-500/20 text-sky-300">
+            {bank.records.toLocaleString()} official PYQ records · {bank.verified.toLocaleString()} verified for practice
+          </span>
           <h1 className="mt-3 max-w-2xl text-3xl font-black leading-tight sm:text-4xl">
-            Practise real RRB <span className="text-sky-400">PYQs</span> — right now
+            Prepare Smart. <span className="text-sky-400">Practice Better.</span>
           </h1>
           <p className="mt-3 max-w-xl text-slate-300 sm:text-lg">
-            Pick your exam and start instantly. Every question comes from the official RRB answer keys, with the
-            official answer and page number — nothing invented.
+            Your simple companion for RRB Technician and NTPC UG preparation.
           </p>
-
-          {/* Step strip — the entire journey in one line */}
-          <ol className="mt-5 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-slate-300 sm:text-xs" aria-label="How it works">
-            {STEPS.map((s, i) => (
-              <li key={s.n} className="flex items-center gap-1.5">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-sky-500/25 text-[10px] font-black text-sky-300">
-                  {s.n}
-                </span>
-                <span className="whitespace-nowrap">{s.label}</span>
-                {i < STEPS.length - 1 && <span className="ml-1 text-slate-500" aria-hidden="true">→</span>}
-              </li>
-            ))}
-          </ol>
+          <p className="mt-2 max-w-xl text-sm text-slate-400">
+            Pick your exam and start solving real PYQs instantly — every question from official RRB answer keys, with the official answer and page number. No sign-up needed to begin.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link href="/practice" className="btn-primary">Start practising →</Link>
+            <Link href="/start" className="btn-secondary !bg-white/10 !text-white !border-white/20 hover:!bg-white/20">New here? Start here</Link>
+          </div>
         </div>
       </section>
 
-      {/* Select your examination — the only choice that matters */}
+      {/* Select your examination */}
       <section aria-labelledby="choose-exam">
         <h2 id="choose-exam" className="text-xl font-bold text-navy-800 dark:text-slate-100">
           Select your examination
@@ -125,6 +143,61 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Six essential sections */}
+      <section aria-labelledby="six-sections">
+        <h2 id="six-sections" className="text-xl font-bold text-navy-800 dark:text-slate-100">
+          Everything you need, in six sections
+        </h2>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          Start with practice — the other sections support your journey whenever you need them.
+        </p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {SIX_SECTIONS.map((s) => (
+            <Link key={s.href + s.title} href={s.href} className="card group flex items-start gap-3 p-4 transition hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-md">
+              <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-sky-50 text-xl dark:bg-sky-500/10" aria-hidden="true">{s.icon}</span>
+              <span>
+                <span className="block font-bold text-slate-800 group-hover:text-sky-700 dark:text-slate-100">{s.title}</span>
+                <span className="mt-0.5 block text-xs leading-snug text-slate-500 dark:text-slate-400">{s.desc}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Personal sections — Continue / Progress / Recently practised */}
+      <HomePersonal />
+
+      {/* Popular chapters + Mock quick access */}
+      <section aria-labelledby="popular" className="grid gap-4 lg:grid-cols-2">
+        <div className="card p-5">
+          <h2 id="popular" className="font-bold text-navy-800 dark:text-slate-100">Popular chapters</h2>
+          <p className="mt-1 text-xs text-slate-400">Jump straight into high-yield chapters.</p>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {POPULAR_CHAPTERS.map((c) => (
+              <Link
+                key={c.name + c.exam}
+                href={`/practice?exam=${c.exam}&chapter=${encodeURIComponent(c.name)}`}
+                className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-sky-400 hover:text-sky-700 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-300"
+              >
+                {c.name} →
+              </Link>
+            ))}
+          </div>
+        </div>
+        <div className="card flex flex-col justify-between p-5">
+          <div>
+            <h2 className="font-bold text-navy-800 dark:text-slate-100">⏱️ Mock tests</h2>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              Full 90-minute CBT simulation with timer, question palette, mark-for-review and −1/3 negative marking.
+            </p>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link href="/mock" className="btn-primary text-sm">Take a mock test →</Link>
+            <Link href="/exam-pattern" className="btn-secondary text-sm">View exam pattern</Link>
+          </div>
+        </div>
+      </section>
+
       {/* Notifications — only when something is published */}
       {announcements.length > 0 && (
         <section aria-labelledby="news">
@@ -153,21 +226,20 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* Everything else is optional — one quiet row, not a wall of features */}
+      {/* Secondary links */}
       <section aria-labelledby="more-power" className="rounded-2xl border border-slate-100 bg-slate-50/60 p-5 dark:border-navy-800 dark:bg-navy-900/40">
         <h2 id="more-power" className="text-xs font-bold uppercase tracking-wider text-slate-400">
-          More power when you&apos;re ready — all optional
+          More tools when you&apos;re ready — all optional
         </h2>
         <div className="mt-3 flex flex-wrap gap-2">
           {[
-            { href: "/mock", label: "⏱️ Mock Tests" },
-            { href: "/ai-tutor", label: "🧠 AI Tutor" },
             { href: "/revision", label: "🔁 Smart Revision" },
             { href: "/analytics", label: "📈 Analytics" },
             { href: "/planner", label: "📅 Study Planner" },
             { href: "/library", label: "🗂️ Bookmarks & Notes" },
             { href: "/challenge", label: "⚡ Daily Challenge" },
-            { href: "/leaderboard", label: "🏆 Leaderboard" },
+            { href: "/questions", label: "📚 Question Bank" },
+            { href: "/dashboard", label: "🏠 Dashboard" },
           ].map((l) => (
             <Link
               key={l.href}

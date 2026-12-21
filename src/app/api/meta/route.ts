@@ -1,4 +1,4 @@
-import { listChapters, listTopics, listYears, listSessions, examCounts, queryQuestions } from "@/lib/questions";
+import { listChapters, listTopics, listYears, listSessions, examCounts, examCountsAll, reviewPendingCount, queryQuestions } from "@/lib/questions";
 import { EXAMS, EXAM_LIST } from "@/lib/syllabus";
 import { handler, ok } from "@/lib/api";
 
@@ -12,6 +12,7 @@ export async function GET(req: Request) {
     const chapter = url.searchParams.get("chapter") || undefined;
 
     const counts = examCounts();
+    const allCounts = examCountsAll();
     const payload = {
       exams: EXAM_LIST.map((e) => ({
         code: e.code,
@@ -20,6 +21,7 @@ export async function GET(req: Request) {
         tagline: e.tagline,
         notification: e.notification,
         count: counts.find((c) => c.exam_code === e.code)?.count ?? 0,
+        totalRecords: allCounts.find((c) => c.exam_code === e.code)?.count ?? 0,
       })),
       chapters: listChapters(exam),
       topics: exam && chapter ? listTopics(exam, chapter) : [],
@@ -37,7 +39,11 @@ export async function GET(req: Request) {
         name: d,
         count: queryQuestions({ difficulty: d, examCode: exam, publishedOnly: true }, { limit: 1 }).total,
       })),
+      // Practice-ready = verified records only. `totalRecords` counts every
+      // extracted question, including those held in the admin review queue.
       totalQuestions: counts.reduce((n, c) => n + c.count, 0),
+      totalRecords: allCounts.reduce((n, c) => n + c.count, 0),
+      reviewPending: reviewPendingCount(),
     };
     return ok(payload);
   });
