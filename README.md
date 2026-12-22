@@ -235,6 +235,18 @@ npm run smoke       # 112 end-to-end checks against a running instance (pages, P
                     # post-deploy verification: BASE_URL=https://your-host ADMIN_PASSWORD=... npm run smoke
 ```
 
+**Clean-checkout baseline** (verified 2026-12-21 on a fresh clone of this branch —
+`node_modules` and the database both restored empty):
+
+```bash
+npm_config_nodedir=/usr/local npm install   # restricted network: use local node headers
+RAILPREP_ADMIN_PASSWORD='…' npm run seed    # 4,100 questions (182 held for review)
+npx tsc --noEmit                             # clean
+npm test                                     # 40/40
+npm run build                                # compiled successfully
+npm run smoke                                # 112/112 (server must be running)
+```
+
 ## 📥 Question bank provenance (read this)
 
 The bank is extracted **only** from two official answer-key PDFs:
