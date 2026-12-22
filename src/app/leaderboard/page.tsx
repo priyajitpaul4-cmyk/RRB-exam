@@ -57,6 +57,7 @@ export default function LeaderboardPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <SectionHeading
+        eyebrow="Section 06"
         title="Leaderboard"
         sub="Optional, anonymous, and friendly. Rankings never affect your exam — practice at your own pace."
         right={
@@ -150,8 +151,40 @@ export default function LeaderboardPage() {
             <Link href="/practice" className="btn-primary mt-4 inline-flex text-xs">Start practising →</Link>
           </div>
         ) : (
+          <>
+          {data.entries.length >= 3 && (
+            <div className="grid grid-cols-3 items-end gap-2 px-4 pb-5 pt-2 sm:gap-3">
+              {[data.entries[1], data.entries[0], data.entries[2]].map((e, i) => {
+                if (!e) return <div key={i} />;
+                const heights = ["h-20", "h-28", "h-16"];
+                const medals = ["🥈", "🥇", "🥉"];
+                return (
+                  <Link
+                    key={e.userId}
+                    href={`/leaderboard/${e.userId}`}
+                    className="group flex flex-col items-center gap-2 text-center"
+                  >
+                    <span className="text-2xl" aria-hidden="true">{medals[i]}</span>
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-navy-100 text-sm font-bold text-navy-700 dark:bg-navy-800 dark:text-sky-300">
+                      {e.name[0]?.toUpperCase()}
+                    </span>
+                    <span className="block w-full truncate text-sm font-semibold text-slate-800 group-hover:text-sky-700 dark:text-slate-100 dark:group-hover:text-sky-300">
+                      {e.name}
+                    </span>
+                    <span className="tnum -mt-1 text-xs text-slate-400">{e.correct} correct</span>
+                    <span
+                      className={`w-full ${heights[i]} rounded-t-xl bg-gradient-to-b from-sky-400/80 to-sky-600/30 dark:from-sky-400/40 dark:to-sky-600/10 ${
+                        i === 1 ? "ring-1 ring-sky-300 dark:ring-sky-500/40" : ""
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </Link>
+                );
+              })}
+            </div>
+          )}
           <ol className="divide-y divide-slate-100 dark:divide-navy-800">
-            {data.entries.map((e) => (
+            {(data.entries.length >= 3 ? data.entries.slice(3) : data.entries).map((e) => (
               <li key={e.userId} className={`flex items-center gap-3 px-4 py-3 ${e.you ? "bg-sky-50 dark:bg-sky-500/10" : ""}`}>
                 <span className={`w-8 text-center text-lg font-black ${
                   e.rank === 1 ? "text-amber-500" : e.rank === 2 ? "text-slate-400" : e.rank === 3 ? "text-amber-700" : "text-slate-400"
@@ -178,6 +211,7 @@ export default function LeaderboardPage() {
               </li>
             ))}
           </ol>
+          </>
         )}
       </div>
       {data?.note && <p className="text-center text-[11px] text-slate-400">{data.note}</p>}

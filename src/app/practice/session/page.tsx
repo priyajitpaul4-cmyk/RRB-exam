@@ -338,7 +338,7 @@ export default function PracticeSessionPage() {
                   href={`/ai-tutor?questionId=${encodeURIComponent(q!.id)}&prompt=${encodeURIComponent(`Explain this question step by step${reveal.correct ? "" : " — why is the official answer correct and why is my choice wrong"}?`)}`}
                   className="btn-secondary text-xs"
                 >
-                  🧠 Ask AI Tutor to explain
+                  🧠 Ask AI Agent to explain
                 </Link>
                 <Link href={`/questions/${encodeURIComponent(q!.id)}`} className="text-xs font-semibold text-sky-600 hover:underline">
                   Details & notes →

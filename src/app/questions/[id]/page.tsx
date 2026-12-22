@@ -167,7 +167,7 @@ export default function QuestionDetailPage() {
               href={`/ai-tutor?questionId=${encodeURIComponent(q.id)}&prompt=${encodeURIComponent("Explain this question step by step in simple language.")}`}
               className="btn-secondary text-xs"
             >
-              🧠 Ask AI Tutor
+              🧠 Ask AI Agent
             </Link>
           </div>
           <ul className="mt-2 list-inside list-disc space-y-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">

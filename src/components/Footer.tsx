@@ -21,7 +21,7 @@ export default function Footer() {
           <ul className="space-y-1.5 text-sm text-slate-500 dark:text-slate-400">
             <li><Link href="/practice" className="hover:text-sky-600">Practice PYQs</Link></li>
             <li><Link href="/mock" className="hover:text-sky-600">Mock Tests</Link></li>
-            <li><Link href="/ai-tutor" className="hover:text-sky-600">AI Tutor</Link></li>
+            <li><Link href="/ai-tutor" className="hover:text-sky-600">AI Agent</Link></li>
             <li><Link href="/planner" className="hover:text-sky-600">Study Planner</Link></li>
             <li><Link href="/revision" className="hover:text-sky-600">Smart Revision</Link></li>
             <li><Link href="/questions" className="hover:text-sky-600">Question Bank</Link></li>

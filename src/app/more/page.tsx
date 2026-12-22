@@ -51,7 +51,8 @@ export default function MorePage() {
   return (
     <div className="mx-auto max-w-3xl space-y-8">
       <div>
-        <h1 className="text-2xl font-black text-navy-800 dark:text-slate-100">More sections</h1>
+        <p className="eyebrow">Secondary tools</p>
+        <h1 className="mt-1 text-2xl font-black tracking-tight text-navy-800 dark:text-slate-100">More sections</h1>
         <p className="text-sm text-slate-500 dark:text-slate-400">All optional — practise first, explore the rest whenever you want.</p>
       </div>
       {GROUPS.map((g) => (

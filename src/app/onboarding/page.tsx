@@ -222,7 +222,7 @@ export default function OnboardingPage() {
               {[
                 { href: "/practice?mode=chapter", label: "Topic-wise PYQ practice", emoji: "🎯" },
                 { href: "/mock", label: level === "advanced" ? "Full-length mock test" : "Chapter mock test", emoji: "⏱️" },
-                { href: "/ai-tutor", label: "AI Tutor — ask any doubt", emoji: "🧠" },
+                { href: "/ai-tutor", label: "AI Agent — ask any doubt", emoji: "🧠" },
                 { href: "/analytics", label: "Analytics — know your weak chapters", emoji: "📈" },
               ].map((c) => (
                 <Link key={c.href + c.label} href={c.href} className="card p-4 transition hover:border-sky-400">

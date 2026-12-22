@@ -26,6 +26,32 @@ function storageKey(examCode: string) {
   return `rn_syllabus_done_${examCode}`;
 }
 
+function ProgressRing({ pct }: { pct: number }) {
+  const r = 26;
+  const c = 2 * Math.PI * r;
+  const off = c - (pct / 100) * c;
+  return (
+    <svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label={`Syllabus completion ${pct}%`}>
+      <circle cx="32" cy="32" r={r} fill="none" strokeWidth="6" className="stroke-slate-200 dark:stroke-navy-800" />
+      <circle
+        cx="32"
+        cy="32"
+        r={r}
+        fill="none"
+        strokeWidth="6"
+        strokeLinecap="round"
+        strokeDasharray={c}
+        strokeDashoffset={off}
+        className="stroke-emerald-500 transition-all duration-500"
+        transform="rotate(-90 32 32)"
+      />
+      <text x="32" y="37" textAnchor="middle" className="tnum fill-slate-700 text-[13px] font-black dark:fill-slate-100">
+        {pct}%
+      </text>
+    </svg>
+  );
+}
+
 export default function SyllabusClient({ initialExam }: { initialExam: string }) {
   const examParam = initialExam || "";
   const active = EXAMS[examParam] || EXAM_LIST[0];
@@ -101,22 +127,26 @@ export default function SyllabusClient({ initialExam }: { initialExam: string })
         </p>
       </div>
 
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-navy-800 dark:text-slate-100">Syllabus</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Complete chapter-wise syllabus for {active.name} — cross-checked against official notifications.
-          </p>
-        </div>
-        <div className="flex gap-2">
+      <div>
+        <p className="eyebrow">Section 01</p>
+        <h1 className="mt-1 text-2xl font-black tracking-tight text-navy-800 dark:text-slate-100">Syllabus</h1>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          Complete chapter-wise syllabus for {active.name} — cross-checked against official notifications.
+        </p>
+      </div>
+
+      <div className="sticky top-14 z-30 -mx-1 bg-slate-50/90 px-1 py-2 backdrop-blur dark:bg-navy-950/90">
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Select examination">
           {EXAM_LIST.map((e) => (
             <Link
               key={e.code}
               href={`/syllabus?exam=${e.code}`}
-              className={`rounded-lg px-4 py-2 text-sm font-semibold ${
+              role="tab"
+              aria-selected={e.code === active.code}
+              className={`focusable rounded-lg px-4 py-2 text-sm font-semibold transition ${
                 e.code === active.code
-                  ? "bg-sky-500 text-white"
-                  : "bg-slate-100 text-slate-600 dark:bg-navy-900 dark:text-slate-300"
+                  ? "bg-sky-500 text-white shadow-soft"
+                  : "border border-slate-200 bg-white text-slate-600 hover:border-sky-300 hover:text-sky-700 dark:border-navy-800 dark:bg-navy-900 dark:text-slate-300"
               }`}
             >
               {e.shortName}
@@ -138,12 +168,17 @@ export default function SyllabusClient({ initialExam }: { initialExam: string })
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <div className="sm:text-right">
-            <p className="text-sm font-bold text-navy-700 dark:text-sky-300">{done.size} / {total} chapters completed ({pct}%)</p>
-            <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-navy-800 sm:w-56 sm:ml-auto">
-              <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${pct}%` }} />
+          <div className="flex items-center gap-3 sm:text-right">
+            <ProgressRing pct={pct} />
+            <div>
+              <p className="tnum text-sm font-bold text-navy-700 dark:text-sky-300">
+                {done.size} / {total} chapters completed ({pct}%)
+              </p>
+              <div className="track mt-1.5 sm:w-56 sm:ml-auto">
+                <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${pct}%` }} />
+              </div>
+              <p className="mt-1 text-[11px] text-slate-400">Saved on this device. Register to sync across devices.</p>
             </div>
-            <p className="mt-1 text-[11px] text-slate-400">Saved on this device. Register to sync across devices.</p>
           </div>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">

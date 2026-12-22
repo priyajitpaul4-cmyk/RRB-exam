@@ -87,11 +87,22 @@ export function Toast({ message, onDismiss }: { message: string | null; onDismis
   );
 }
 
-export function SectionHeading({ title, sub, right }: { title: string; sub?: string; right?: React.ReactNode }) {
+export function SectionHeading({
+  title,
+  sub,
+  eyebrow,
+  right,
+}: {
+  title: string;
+  sub?: string;
+  eyebrow?: string;
+  right?: React.ReactNode;
+}) {
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h2 className="text-lg font-bold text-navy-800 dark:text-slate-100">{title}</h2>
+        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+        <h2 className="mt-0.5 text-lg font-bold text-navy-800 dark:text-slate-100">{title}</h2>
         {sub && <p className="text-sm text-slate-500 dark:text-slate-400">{sub}</p>}
       </div>
       {right}

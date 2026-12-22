@@ -9,6 +9,13 @@ export const metadata = {
     "Verified RRB Technician Grade III (CEN 02/2025) and RRB NTPC Undergraduate (CEN 07/2025) examination pattern — stages, subjects, questions, marks, duration, negative marking and selection process.",
 };
 
+function stageShort(title: string): string {
+  const t = title.trim();
+  if (/^CBT-\d/.test(t)) return t.slice(0, 5);
+  if (/^Computer Based Test/i.test(t)) return "CBT";
+  return t.split(/[—(]/)[0].trim();
+}
+
 export default async function ExamPatternPage({
   searchParams,
 }: {
@@ -20,30 +27,42 @@ export default async function ExamPatternPage({
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
-        <h1 className="text-2xl font-black text-navy-800 dark:text-slate-100">Exam Pattern &amp; Marks Distribution</h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="eyebrow">Section 02</p>
+        <h1 className="mt-1 text-2xl font-black tracking-tight text-navy-800 dark:text-slate-100">
+          Exam Pattern &amp; Marks Distribution
+        </h1>
+        <p className="mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
           Verified official information for both examinations. Always confirm the latest notification on{" "}
-          <a href="https://www.rrbapply.gov.in" target="_blank" rel="noopener noreferrer" className="font-semibold text-sky-600 hover:underline">
+          <a
+            href="https://www.rrbapply.gov.in"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-sky-600 hover:underline"
+          >
             rrbapply.gov.in ↗
           </a>
           .
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {EXAM_LIST.map((e) => (
-          <Link
-            key={e.code}
-            href={`/exam-pattern?exam=${e.code}`}
-            className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
-              e.code === active.code
-                ? "bg-sky-500 text-white"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-navy-900 dark:text-slate-300"
-            }`}
-          >
-            {e.name}
-          </Link>
-        ))}
+      <div className="sticky top-14 z-30 -mx-1 bg-slate-50/90 px-1 py-2 backdrop-blur dark:bg-navy-950/90">
+        <div className="flex gap-2" role="tablist" aria-label="Select examination">
+          {EXAM_LIST.map((e) => (
+            <Link
+              key={e.code}
+              href={`/exam-pattern?exam=${e.code}`}
+              role="tab"
+              aria-selected={e.code === active.code}
+              className={`focusable rounded-lg px-4 py-2 text-sm font-semibold transition ${
+                e.code === active.code
+                  ? "bg-sky-500 text-white shadow-soft"
+                  : "border border-slate-200 bg-white text-slate-600 hover:border-sky-300 hover:text-sky-700 dark:border-navy-800 dark:bg-navy-900 dark:text-slate-300"
+              }`}
+            >
+              {e.name}
+            </Link>
+          ))}
+        </div>
       </div>
 
       <section className="card p-5 sm:p-6">
@@ -59,9 +78,28 @@ export default async function ExamPatternPage({
           </div>
         </div>
 
+        {/* Stage track: the whole selection path at a glance */}
+        <ol className="mt-6 flex flex-wrap items-center gap-2" aria-label="Selection stages">
+          {active.stages.map((stage, i) => (
+            <li key={stage.key} className="flex items-center gap-2">
+              <span className="flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300">
+                <span className="tnum flex h-5 w-5 items-center justify-center rounded-full bg-sky-500 text-[10px] font-black text-white">
+                  {i + 1}
+                </span>
+                {stageShort(stage.title)}
+              </span>
+              {i < active.stages.length - 1 && (
+                <span className="text-slate-300 dark:text-navy-700" aria-hidden="true">
+                  →
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+
         {active.stages.map((stage) => (
           <div key={stage.key} className="mt-6">
-            <h3 className="font-semibold text-slate-700 dark:text-slate-200">{stage.title}</h3>
+            <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">{stage.title}</h3>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[520px] text-sm">
                 <thead>

@@ -16,10 +16,10 @@ export default function BottomNav() {
   const pathname = usePathname();
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur pb-[env(safe-area-inset-bottom)] dark:border-navy-800 dark:bg-navy-950/95 lg:hidden"
+      className="fixed inset-x-3 bottom-3 z-40 rounded-2xl border border-slate-200 bg-white/95 shadow-float backdrop-blur transition-colors dark:border-navy-800 dark:bg-navy-950/95 sm:inset-x-6 lg:hidden"
       aria-label="Primary navigation"
     >
-      <div className="mx-auto grid h-16 max-w-lg grid-cols-5">
+      <div className="mx-auto grid h-16 max-w-md grid-cols-5 pb-[env(safe-area-inset-bottom)]">
         {ITEMS.map((item) => {
           const active =
             item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
